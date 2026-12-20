@@ -1,5 +1,6 @@
 import React from 'react';
-import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Ellipse, Path, Rect, SvgXml } from 'react-native-svg';
+import { SHAPE_SVG } from './LearnPictures';
 import { palette } from '../../theme';
 
 // Chunky, friendly shapes for the Shapes quiz (100×100 units), each with a darker "edge".
@@ -34,6 +35,9 @@ const LOOK = {
 };
 
 export const ShapeArt = ({ name, size = 90 }) => {
+  // Glossy shapes with a friendly face (tools/art2.py); the flat version below is the fallback.
+  const xml = SHAPE_SVG[String(name || '').toLowerCase()];
+  if (xml) return <SvgXml xml={xml} width={size} height={size} accessibilityLabel={name} />;
   const [fill, edge] = LOOK[name] || [palette.sky, '#2F86E0'];
   const p = { fill, stroke: edge, strokeWidth: 5, strokeLinejoin: 'round' };
   let el;

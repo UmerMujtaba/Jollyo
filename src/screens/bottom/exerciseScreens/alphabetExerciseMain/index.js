@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { DrawnPic, hasDrawnPic } from '../../../../components/kz/LearnPictures';
 import FastImage from 'react-native-fast-image';
 import RNHapticFeedback from 'react-native-haptic-feedback';
 import Tts from 'react-native-tts';
@@ -231,14 +232,14 @@ const AlphabetsExerciseMain = ({ route }) => {
           <Text style={styles2.upper}>{letterData.letter}</Text>
           <Text style={styles2.lower}>{String(letterData.letter).toLowerCase()}</Text>
           <View style={styles2.picture}>
-            <FastImage
+            {hasDrawnPic(word) ? <DrawnPic name={word} size={130} /> : <FastImage
               key={currentExercise?.image}
               defaultSource={images.defaultImg}
               source={imageError || !isConnected ? images.defaultImg : { uri: currentExercise.image }}
               style={styles2.pictureImg}
               onError={() => setImageError(true)}
               resizeMode={FastImage.resizeMode.contain}
-            />
+            />}
           </View>
         </View>
         <View style={styles2.wordRow}>
