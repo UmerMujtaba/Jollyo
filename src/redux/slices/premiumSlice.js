@@ -1,7 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-// Cached entitlement so Premium works offline. The store (via RevenueCat) is the source of truth;
-// this is refreshed on launch, after purchase/restore and whenever RevenueCat pushes an update.
+// Cached entitlement so Premium works offline. Google Play is the source of truth;
+// this is refreshed on launch and after purchase/restore (services/purchases/PurchasesProvider.js).
 const initialState = { isPremium: false, expiresAt: null, productId: null, lastCheckedAt: null };
 
 const premiumSlice = createSlice({

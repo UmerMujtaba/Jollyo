@@ -20,7 +20,7 @@ Design source: the **KidduZone App Screens** canvas and the **KidduZone design s
 |---|---|
 | Bottom tab bar | **Done.** Floating white bar; active tab becomes a soft pill with its label; haptics; a11y tab roles. |
 | Home | **Done.** Storybook world map (Number Forest → Shape Beach → Animal Jungle → Letter Town → Quiz Castle), Kiddu at the current place, live alphabet progress, “Up next” card, profile fetch with retry and an inline error, kid-safe banner. |
-| Premium | **Done.** Real store plans via RevenueCat, Best Value preselected, parental gate before buy/restore, loading / error / pending / cancelled / already-owned states, auto-renew disclosure, “Premium is active” state. |
+| Premium | **Done.** Real store plans via Google Play Billing (react-native-iap), Best Value preselected, parental gate before buy/restore, loading / error / pending / cancelled / already-owned states, auto-renew disclosure, “Premium is active” state. |
 | Settings (parent zone) | **Updated.** Grown-ups check once per session; kid-safe banner. Visual restyle still pending (uses old components). |
 | All buttons app-wide | **Updated.** `TouchableButton` now renders the new pill button, so every existing screen picks up the new look. |
 | App root | **Updated.** `ErrorBoundary` (reports to Crashlytics), `PurchasesProvider`, `OfflineBanner`, AdMob init. |
@@ -59,7 +59,7 @@ Every screen in the canvas now has a matching React Native screen built from `sr
 2. Link the new fonts: `npx react-native-asset` (uses `react-native.config.js` → copies to Android assets and adds `UIAppFonts` + Xcode resources).
 3. `npm run pod-install`.
 4. Fill in keys:
-   - `src/services/purchases/purchasesConfig.js` → RevenueCat public SDK keys (Android `goog_…`, iOS `appl_…`).
+   - `src/services/purchases/purchasesConfig.js` → Play subscription ids (`kiddu_premium_1m/3m/6m`) and fallback prices.
    - `app.json` → replace Google's **test** AdMob app IDs with your real ones (keep test IDs during development).
    - `src/services/ads/adsConfig.js` → real banner unit IDs (debug builds always use test ads).
 5. Rebuild both apps (`npm run android`, `npm run ios`). The redux store gained `premiumReducer`; redux-persist adds it automatically.
@@ -106,7 +106,7 @@ Every screen in the canvas now has a matching React Native screen built from `sr
 | `kiddu_premium_3m` | 3 months | Rs 1,100 | ~8% saving |
 | `kiddu_premium_6m` | 6 months | Rs 2,000 | **Best Value**, preselected; add a 7-day free trial |
 
-Use the stores' local pricing tiers for other countries. Test price points after launch (RevenueCat Experiments).
+Use the stores' local pricing tiers for other countries. Test price points after launch (Play Console price experiments).
 
 **Why RevenueCat:** one API for Google Play Billing and StoreKit 2, server-side receipt validation, cross-device entitlement tied to the parent's Firebase UID, renewal/grace-period/refund handling, and webhooks. Free to start; a small revenue share above a threshold (check current RevenueCat pricing).
 
@@ -268,3 +268,10 @@ Known: in debug builds the emulator process is sometimes killed with no app cras
 - **To do (owner):** add an Android app `com.kidduisland.app` (and iOS `com.kidduisland.app`) in Firebase, then replace `android/app/google-services.json` and `ios/GoogleService-Info.plist`. The Android build fails until the json lists the new package. Also update the AdMob app and RevenueCat app for the new ids.
 - App icon: adaptive icon (Kiddu cheering on sun rays + hill), all densities, plus `assets/brand/play_store_icon_512.png` and iOS 1024 icon.
 - Splash: react-native-bootsplash set up (BootTheme, `RNBootSplash.init` in MainActivity), cream background with Kiddu and the name.
+
+## Payments: Google Play Billing (replaces RevenueCat)
+- `react-native-iap` 17 talks to Google Play directly. `PurchasesProvider` fetches the three subscriptions, buys the base plan, acknowledges the purchase (Google refunds unacknowledged purchases after 3 days), restores, and re-checks ownership on every launch.
+- Prices on screen come from Google Play in the buyer's currency (PKR in Pakistan). The USD prices in `purchasesConfig.js` only show before the store answers.
+- Play Console: create subscriptions `kiddu_premium_1m`, `kiddu_premium_3m`, `kiddu_premium_6m`, each with one auto-renewing base plan; set PKR prices by hand for Pakistan; upload a build to internal testing and add licence testers to try purchases.
+- No server check of purchase tokens yet. Before scaling, verify tokens on a server (Play Developer API) or a Cloud Function.
+- iOS: Premium shows plans but buying is off until App Store products are added.

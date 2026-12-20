@@ -1,23 +1,23 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import {
   Body, BodyLg, ErrorState, H1, Icon, IconButton, InlineError, Kiddu, KZButton, KZCard, Label, ParentalGate, Title,
 } from '../../../components/kz';
 import { usePurchases } from '../../../services/purchases/PurchasesProvider';
+import { PLAN_PRICES } from '../../../services/purchases/purchasesConfig';
 import { palette, radius, space } from '../../../theme';
 
 const BENEFITS = ['Every game and quiz unlocked', 'New stickers every week', 'All poems and songs', 'No ads, ever'];
 const LABELS = { MONTHLY: '1 Month', THREE_MONTH: '3 Months', SIX_MONTH: '6 Months', ANNUAL: '1 Year' };
 const MONTHS = { MONTHLY: 1, THREE_MONTH: 3, SIX_MONTH: 6, ANNUAL: 12 };
 // Shown while the store isn't set up (or can't be reached), so parents still see the offer.
-const PREVIEW = [
-  { identifier: 'preview-1m', packageType: 'MONTHLY', preview: true, product: { title: '1 Month', priceString: '—', price: 0 } },
-  { identifier: 'preview-3m', packageType: 'THREE_MONTH', preview: true, product: { title: '3 Months', priceString: '—', price: 0 } },
-  { identifier: 'preview-6m', packageType: 'SIX_MONTH', preview: true, product: { title: '6 Months', priceString: '—', price: 0 } },
-];
+const PREVIEW = ['MONTHLY', 'THREE_MONTH', 'SIX_MONTH'].map(t => ({
+  identifier: `preview-${t}`, packageType: t, preview: true,
+  product: { title: LABELS[t], priceString: PLAN_PRICES[t].priceString, price: PLAN_PRICES[t].price },
+}));
 // "Billed monthly" for the monthly plan, else the saving against paying monthly.
 const subline = (p, monthly) => {
   const m = MONTHS[p.packageType];
@@ -92,7 +92,7 @@ const PremiumScreen = () => {
               <View style={styles.flex}>
                 <Title>Premium is active</Title>
                 {expiresAt ? <Body style={{ color: palette.inkMuted }}>{`Renews or ends on ${new Date(expiresAt).toLocaleDateString()}`}</Body> : null}
-                <Body style={{ color: palette.inkMuted }}>Manage or cancel in your App Store / Google Play subscriptions.</Body>
+                <Pressable onPress={() => Linking.openURL('https://play.google.com/store/account/subscriptions').catch(() => {})} accessibilityRole="link"><Label style={{ color: palette.skyStrong }}>Manage or cancel in Google Play</Label></Pressable>
               </View>
             </KZCard>
           </View>
@@ -112,7 +112,7 @@ const PremiumScreen = () => {
                   <View style={styles.flex}>
                     <Title>{LABELS[p.packageType] || p.product.title}</Title>
                     <Label style={{ color: palette.inkMuted }}>{subline(p, monthly)}</Label>
-                    {p.product.introPrice ? <Label style={{ color: palette.mintStrong }}>Free trial available</Label> : null}
+                    {p.hasTrial ? <Label style={{ color: palette.mintStrong }}>Free trial available</Label> : null}
                   </View>
                   <Title>{p.product.priceString}</Title>
                 </Pressable>
@@ -129,7 +129,7 @@ const PremiumScreen = () => {
           ))}
           {preview ? (
             <View style={[styles.notice, { backgroundColor: palette.sunSoft }]}>
-              <Body>{status === 'error' ? (error?.message || "Couldn't reach the store.") : 'Plans open soon. Prices will show here once the store is ready.'}</Body>
+              <Body>{status === 'error' ? (error?.message || "Couldn't reach the store.") : 'Buying opens soon. Prices are in US dollars; Google Play shows your local price at checkout.'}</Body>
               {status === 'error' ? <Pressable onPress={reload} accessibilityRole="button" style={{ marginTop: 6 }}><Label style={{ color: palette.skyStrong }}>Try again</Label></Pressable> : null}
             </View>
           ) : null}
@@ -140,7 +140,7 @@ const PremiumScreen = () => {
           ) : null}
           <Label style={styles.legal}>
             Subscriptions renew automatically at the price shown unless cancelled at least 24 hours before the end of the period.
-            Payment is charged to your App Store / Google Play account. Manage or cancel anytime in your store settings.
+            Payment is charged to your Google Play account. Manage or cancel anytime in Google Play > Subscriptions.
           </Label>
         </View>
       </ScrollView>

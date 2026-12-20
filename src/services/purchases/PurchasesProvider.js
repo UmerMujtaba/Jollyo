@@ -1,118 +1,166 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import Purchases, { LOG_LEVEL, PURCHASES_ERROR_CODE } from 'react-native-purchases';
-import auth from '@react-native-firebase/auth';
+import { Platform } from 'react-native';
 import crashlytics from '@react-native-firebase/crashlytics';
+import {
+  ErrorCode, endConnection, fetchProducts, finishTransaction, getAvailablePurchases, initConnection,
+  purchaseErrorListener, purchaseUpdatedListener, requestPurchase,
+} from 'react-native-iap';
 import { useDispatch } from 'react-redux';
 import { setEntitlement } from '../../redux/slices/premiumSlice';
 import { withTimeout } from '../net/withRetry';
-import { ENTITLEMENT_ID, REVENUECAT_API_KEY, isPurchasesConfigured } from './purchasesConfig';
+import { PLAN_ORDER, PLAN_PRICES, PREMIUM_SKUS, planForSku } from './purchasesConfig';
 
+/**
+ * Google Play Billing for Premium. Exposes the same API the Premium screen already uses:
+ * { status, packages, error, purchase(pkg), restore(), reload() }.
+ * status: idle | loading | ready | error | unconfigured (unconfigured = not Android / billing off)
+ */
 const Ctx = createContext(null);
+const log = e => { try { crashlytics().recordError(e instanceof Error ? e : new Error(String(e?.message || e))); } catch (_) {} };
 
-// Maps store errors to a status the UI can show. userCancelled is not an error.
 export const describePurchaseError = e => {
   if (!e) return null;
-  if (e.userCancelled || e.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR) return { kind: 'cancelled' };
   switch (e.code) {
-    case PURCHASES_ERROR_CODE.NETWORK_ERROR:
-      return { kind: 'network', message: 'No internet connection. Please try again when you are online.' };
-    case PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR:
-      return { kind: 'pending', message: 'Your payment is pending approval. Premium unlocks as soon as it goes through.' };
-    case PURCHASES_ERROR_CODE.PRODUCT_ALREADY_PURCHASED_ERROR:
-      return { kind: 'owned', message: 'You already have Premium. Tap "Restore purchase" to unlock it on this device.' };
-    case PURCHASES_ERROR_CODE.PURCHASE_NOT_ALLOWED_ERROR:
-      return { kind: 'notAllowed', message: 'Purchases are turned off on this device (check Screen Time / Family settings).' };
-    case PURCHASES_ERROR_CODE.STORE_PROBLEM_ERROR:
-      return { kind: 'store', message: 'The store is having trouble right now. Please try again later.' };
-    default:
-      return { kind: 'unknown', message: 'The purchase did not go through. You have not been charged.' };
+    case ErrorCode.UserCancelled: return { kind: 'cancelled' };
+    case ErrorCode.NetworkError: return { kind: 'network', message: 'No internet connection. Please try again when you are online.' };
+    case ErrorCode.Pending: return { kind: 'pending', message: 'Your payment is pending. Premium unlocks as soon as Google Play confirms it.' };
+    case ErrorCode.AlreadyOwned: return { kind: 'owned', message: 'You already have Premium. Tap "Restore purchase" to unlock it here.' };
+    case ErrorCode.BillingUnavailable: return { kind: 'store', message: 'Google Play billing is not available on this device.' };
+    default: return { kind: 'unknown', message: 'The purchase did not go through. You have not been charged.' };
   }
 };
 
-const readEntitlement = info => {
-  const ent = info?.entitlements?.active?.[ENTITLEMENT_ID];
-  return { isPremium: !!ent, expiresAt: ent?.expirationDate || null, productId: ent?.productIdentifier || null };
+// The plan's regular price: the base-plan offer (no promo tags), else the dearest offer.
+const baseOffer = product => {
+  const offers = product?.subscriptionOffers || [];
+  return offers.find(o => !(o.offerTagsAndroid || []).length && (!o.basePlanIdAndroid || o.id === o.basePlanIdAndroid))
+    || [...offers].sort((a, b) => (b.price || 0) - (a.price || 0))[0] || null;
 };
+
+const toPackage = product => {
+  const type = planForSku(product.id);
+  const offer = baseOffer(product);
+  return {
+    identifier: product.id,
+    packageType: type,
+    sku: product.id,
+    offerToken: offer?.offerTokenAndroid || null,
+    hasTrial: (product.subscriptionOffers || []).some(o => o.paymentMode === 'free-trial' || o.price === 0),
+    product: {
+      title: product.displayName || product.title,
+      priceString: offer?.displayPrice || product.displayPrice || PLAN_PRICES[type]?.priceString,
+      price: offer?.price ?? product.price ?? PLAN_PRICES[type]?.price,
+    },
+  };
+};
+
+const activeFrom = purchases => (purchases || []).find(p => PREMIUM_SKUS.includes(p.productId) && p.purchaseState === 'purchased') || null;
 
 export const PurchasesProvider = ({ children }) => {
   const dispatch = useDispatch();
-  const [status, setStatus] = useState('idle'); // idle | loading | ready | error | unconfigured
+  const [status, setStatus] = useState('idle');
   const [packages, setPackages] = useState([]);
   const [error, setError] = useState(null);
-  const configured = useRef(false);
+  const connected = useRef(false);
+  const pending = useRef(null); // resolver of the purchase the user is in the middle of
 
-  const apply = useCallback(info => dispatch(setEntitlement(readEntitlement(info))), [dispatch]);
+  const grant = useCallback(p => dispatch(setEntitlement({ isPremium: !!p, expiresAt: null, productId: p?.productId || null })), [dispatch]);
 
-  const loadOfferings = useCallback(async () => {
-    if (!configured.current) return;
+  const loadProducts = useCallback(async () => {
+    if (!connected.current) return;
     setStatus('loading');
     setError(null);
     try {
-      const offerings = await withTimeout(Purchases.getOfferings(), 12000, 'offerings');
-      setPackages(offerings?.current?.availablePackages || []);
-      setStatus('ready');
+      const products = await withTimeout(fetchProducts({ skus: PREMIUM_SKUS, type: 'subs' }), 15000, 'products');
+      const list = (products || []).filter(p => planForSku(p.id)).map(toPackage)
+        .sort((a, b) => PLAN_ORDER.indexOf(a.packageType) - PLAN_ORDER.indexOf(b.packageType));
+      setPackages(list);
+      setStatus(list.length ? 'ready' : 'error');
+      if (!list.length) setError({ kind: 'store', message: 'Plans are not live on Google Play yet.' });
     } catch (e) {
       setError(describePurchaseError(e) || { kind: 'unknown', message: 'Could not load plans.' });
       setStatus('error');
     }
   }, []);
 
-  useEffect(() => {
-    if (!isPurchasesConfigured()) {
-      setStatus('unconfigured');
-      return undefined;
-    }
-    try {
-      if (__DEV__) Purchases.setLogLevel(LOG_LEVEL.WARN);
-      Purchases.configure({ apiKey: REVENUECAT_API_KEY, appUserID: auth().currentUser?.uid || null });
-      configured.current = true;
-    } catch (e) {
-      try { crashlytics().recordError(e); } catch (_) {}
-      setStatus('error');
-      return undefined;
-    }
-    const listener = info => apply(info);
-    Purchases.addCustomerInfoUpdateListener(listener);
-    Purchases.getCustomerInfo().then(apply).catch(() => {}); // offline: keep cached entitlement
-    loadOfferings();
-    // Keep the RevenueCat user in sync with Firebase so Premium follows the parent's account.
-    const unsub = auth().onAuthStateChanged(u => {
-      if (u) Purchases.logIn(u.uid).then(({ customerInfo }) => apply(customerInfo)).catch(() => {});
-    });
-    return () => {
-      Purchases.removeCustomerInfoUpdateListener(listener);
-      unsub();
-    };
-  }, [apply, loadOfferings]);
+  // Keeps Premium in step with Google Play (also catches renewals/cancellations on launch).
+  const refreshOwned = useCallback(async () => {
+    const owned = activeFrom(await withTimeout(getAvailablePurchases(), 15000, 'purchases'));
+    grant(owned);
+    return owned;
+  }, [grant]);
 
-  const purchase = useCallback(async pkg => {
-    if (!configured.current) return { ok: false, error: { kind: 'unconfigured', message: 'Purchases are not set up yet.' } };
-    try {
-      const { customerInfo } = await Purchases.purchasePackage(pkg);
-      apply(customerInfo);
-      const ok = readEntitlement(customerInfo).isPremium;
-      return ok ? { ok: true } : { ok: false, error: { kind: 'pending', message: 'Purchase received. Premium will unlock shortly.' } };
-    } catch (e) {
+  useEffect(() => {
+    if (Platform.OS !== 'android') { setStatus('unconfigured'); return undefined; }
+    let alive = true;
+    const onPurchase = async purchase => {
+      if (!PREMIUM_SKUS.includes(purchase?.productId)) return;
+      if (purchase.purchaseState !== 'purchased') {
+        pending.current?.({ ok: false, error: { kind: 'pending', message: 'Your payment is pending. Premium unlocks as soon as Google Play confirms it.' } });
+        pending.current = null;
+        return;
+      }
+      try {
+        // Acknowledge within 3 days or Google refunds it automatically.
+        await finishTransaction({ purchase, isConsumable: false });
+      } catch (e) { log(e); }
+      grant(purchase);
+      pending.current?.({ ok: true });
+      pending.current = null;
+    };
+    const subA = purchaseUpdatedListener(p => { onPurchase(p); });
+    const subB = purchaseErrorListener(e => {
       const err = describePurchaseError(e);
-      if (err?.kind !== 'cancelled') { try { crashlytics().recordError(e); } catch (_) {} }
-      return { ok: false, error: err };
-    }
-  }, [apply]);
+      if (err?.kind !== 'cancelled') log(e);
+      pending.current?.({ ok: false, error: err });
+      pending.current = null;
+    });
+    (async () => {
+      try {
+        await initConnection();
+        if (!alive) return;
+        connected.current = true;
+        await loadProducts();
+        refreshOwned().catch(() => {}); // offline: keep the cached entitlement
+      } catch (e) {
+        log(e);
+        // e.g. "Nitro runtime not installed": the installed app was built before react-native-iap was added.
+        if (alive) { setError({ kind: 'store', message: "Google Play billing isn't available in this build. Install the latest build from Google Play and try again." }); setStatus('error'); }
+      }
+    })();
+    return () => {
+      alive = false;
+      subA?.remove?.();
+      subB?.remove?.();
+      connected.current = false;
+      endConnection().catch(() => {});
+    };
+  }, [loadProducts, refreshOwned, grant]);
+
+  const purchase = useCallback(pkg => new Promise(resolve => {
+    if (!connected.current || !pkg?.sku) { resolve({ ok: false, error: { kind: 'unconfigured', message: 'Google Play is not ready yet.' } }); return; }
+    pending.current = resolve;
+    requestPurchase({
+      type: 'subs',
+      request: { google: { skus: [pkg.sku], subscriptionOffers: pkg.offerToken ? [{ sku: pkg.sku, offerToken: pkg.offerToken }] : [] } },
+    }).catch(e => {
+      const err = describePurchaseError(e);
+      if (pending.current === resolve) { pending.current = null; resolve({ ok: false, error: err }); }
+    });
+  }), []);
 
   const restore = useCallback(async () => {
-    if (!configured.current) return { ok: false, error: { kind: 'unconfigured', message: 'Purchases are not set up yet.' } };
+    if (!connected.current) return { ok: false, error: { kind: 'unconfigured', message: 'Google Play is not ready yet.' } };
     try {
-      const info = await withTimeout(Purchases.restorePurchases(), 20000, 'restore');
-      apply(info);
-      return readEntitlement(info).isPremium
-        ? { ok: true }
-        : { ok: false, error: { kind: 'none', message: 'No previous purchase found for this store account.' } };
+      const owned = await refreshOwned();
+      if (owned && owned.isAcknowledgedAndroid === false) finishTransaction({ purchase: owned, isConsumable: false }).catch(() => {});
+      return owned ? { ok: true } : { ok: false, error: { kind: 'none', message: 'No Premium purchase found for this Google account.' } };
     } catch (e) {
       return { ok: false, error: describePurchaseError(e) };
     }
-  }, [apply]);
+  }, [refreshOwned]);
 
-  const value = useMemo(() => ({ status, packages, error, purchase, restore, reload: loadOfferings }), [status, packages, error, purchase, restore, loadOfferings]);
+  const value = useMemo(() => ({ status, packages, error, purchase, restore, reload: loadProducts }), [status, packages, error, purchase, restore, loadProducts]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 };
 
