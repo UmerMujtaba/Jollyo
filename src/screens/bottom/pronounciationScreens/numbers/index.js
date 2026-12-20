@@ -1,6 +1,7 @@
+import { palette } from '../../../../theme';
 import React, {useEffect, useState} from 'react';
 import {FlatList, ImageBackground, View} from 'react-native';
-import {images} from '../../../../assets/images';
+
 import {useLoaderProvider} from '../../../../contextAPI';
 import {numbersData} from '../../../../utils/numbersScreenData';
 import {styles} from './styles';
@@ -14,7 +15,6 @@ const NumbersScreen = () => {
   const {setLoader} = useLoaderProvider();
   const navigation = useNavigation();
   useEffect(() => {
-    setLoader(true);
     setTimeout(() => {
       setLoader(false);
     }, 1000);
@@ -22,11 +22,13 @@ const NumbersScreen = () => {
     return () => setLoader(false);
   }, [setLoader]);
 
-  const renderItem = ({item}) => {
+  const renderItem = ({item, index}) => {
     console.log('🚀 ~ renderItem ~ item:', item);
     const {letter, image, soundFile} = item;
     return (
       <AlphabetComponent
+        kind="number"
+        index={index}
         letter={letter}
         URI={image}
         soundFile={soundFile}
@@ -36,7 +38,7 @@ const NumbersScreen = () => {
     );
   };
   return (
-    <ImageBackground source={images.backgroundImage} style={styles.container}>
+    <View style={[styles.container, { backgroundColor: palette.page }]}>
       <View
         style={{
           marginTop: isTablet ? rhp(20) : rhp(10),
@@ -56,7 +58,7 @@ const NumbersScreen = () => {
         contentContainerStyle={styles.contentContainerStyle}
         showsVerticalScrollIndicator={false}
       />
-    </ImageBackground>
+    </View>
   );
 };
 

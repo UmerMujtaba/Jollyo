@@ -21,7 +21,10 @@ import {
 } from './src/contextAPI';
 import { NavigationHandler } from './src/navigationHandler';
 import { persistor, store } from './src/redux/store';
-import { colors } from './src/constants';
+
+import { ErrorBoundary, OfflineBanner, ScreenTimeGuard } from './src/components/kz';
+import { PurchasesProvider } from './src/services/purchases/PurchasesProvider';
+import { initAds } from './src/services/ads/initAds';
 
 const App = () => {
   const [isPurged, setIsPurged] = useState(false);
@@ -51,24 +54,32 @@ const App = () => {
   }
   useEffect(() => {
     initializeCrashlytics();
+    // Kid-safe AdMob setup (child-directed, G-rated). Never blocks startup.
+    initAds();
   }, []);
 
   return (
     <SafeAreaProvider>
       <StatusBar
-        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
+        barStyle="dark-content"
         // backgroundColor={colors.PURPLE.backgroundClr}
       />
       <GestureHandlerRootView style={{ flex: 1 }}>
         <Provider store={store}>
           <PersistGate persistor={persistor}>
-            <MusicPlayerProvider>
-              <LoaderProvider>
-                <SoundProvider>
-                  <NavigationHandler />
-                </SoundProvider>
-              </LoaderProvider>
-            </MusicPlayerProvider>
+            <ErrorBoundary>
+              <PurchasesProvider>
+                <MusicPlayerProvider>
+                  <LoaderProvider>
+                    <SoundProvider>
+                      <NavigationHandler />
+                      <OfflineBanner />
+                      <ScreenTimeGuard />
+                    </SoundProvider>
+                  </LoaderProvider>
+                </MusicPlayerProvider>
+              </PurchasesProvider>
+            </ErrorBoundary>
           </PersistGate>
         </Provider>
       </GestureHandlerRootView>

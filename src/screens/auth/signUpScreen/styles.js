@@ -1,5 +1,6 @@
+import { palette } from '../../../theme';
 import {StyleSheet} from 'react-native';
-import {colors} from '../../../constants/colors';
+
 import {hp, rfs, rhp, rwp, wp} from '../../../constants/dimensions';
 import fonts from '../../../constants/fonts';
 
@@ -23,17 +24,17 @@ export const styles = StyleSheet.create({
     fontSize: rfs(6),
   },
   errorBorder: {
-    borderColor: colors.RED.red,
+    borderColor: palette.oops,
     borderWidth: 1,
   },
   errorMessage: {
-    color: colors.RED.red,
+    color: palette.oopsStrong,
     width: '85%',
     paddingHorizontal: rhp(20),
     fontSize: rfs(4),
     marginTop: rhp(-10),
     marginBottom: rhp(20),
-    fontFamily: fonts.SF_PRO_TEXT.Fredoka.Medium,
+    fontFamily: 'Nunito-ExtraBold',
   },
   inputView: {
     paddingHorizontal: rwp(20),
@@ -42,9 +43,9 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: rwp(20),
+    paddingHorizontal: 24,
     width: '100%',
-    marginTop: rhp(10),
+    marginTop: 0,
   },
    eyeIconContainer: {
     // backgroundColor:'red',
@@ -60,7 +61,7 @@ export const styles = StyleSheet.create({
   eyeIcon: {
     width: rwp(24),
     height: rhp(24),
-    tintColor: colors.WHITE.white,
+    tintColor: palette.ink,
     resizeMode: 'contain',
   },
 });

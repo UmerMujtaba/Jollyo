@@ -1,4 +1,4 @@
-import {images} from '../assets/images';
+
 
 export const AnimalsData = [
   {
@@ -113,7 +113,7 @@ export const AnimalsData = [
   {
     image:
       'https://res.cloudinary.com/dtpvy8gil/image/upload/v1733744633/animalsImages/svi1ksw236uj1wkm150e.jpg',
-    letter: 'Roaster',
+    letter: 'Rooster',
     soundFile:
       'https://res.cloudinary.com/dtpvy8gil/video/upload/v1733389314/animals/rooster_flpx2v.mp3',
   },

@@ -43,4 +43,20 @@ export const shapesData = [
     soundFile:
       'https://res.cloudinary.com/dtpvy8gil/video/upload/v1732253766/numbers/sound_6_eeuphf.wav',
   },
+  {
+    letter: 'Oval',
+    name: 'Lesson Oval',
+  },
+  {
+    letter: 'Star',
+    name: 'Lesson Star',
+  },
+  {
+    letter: 'Heart',
+    name: 'Lesson Heart',
+  },
+  {
+    letter: 'Diamond',
+    name: 'Lesson Diamond',
+  },
 ];

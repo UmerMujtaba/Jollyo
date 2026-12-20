@@ -1,85 +1,37 @@
-import {createSlice} from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
+import { REWARD_KEYS, normalizeSticker } from '../../games/stickers';
 
-const mergeRewards = (existingRewards, newRewards) => {
-  const allRewards = [...existingRewards, ...newRewards];
-  const uniqueRewards = allRewards.filter(
-    (value, index, self) =>
-      index === self.findIndex(t => t.name === value.name),
-  );
-  return uniqueRewards;
+const arr = v => (Array.isArray(v) ? v : []);
+// Keeps one entry per sticker key, in the order they were earned; maps old-format stickers.
+const mergeRewards = (type, ...lists) => {
+  const out = [];
+  lists.forEach(list => arr(list).forEach(s => {
+    const n = normalizeSticker(type, s);
+    if (n && !out.some(o => o.key === n.key)) out.push({ key: n.key, name: n.name });
+  }));
+  return out;
 };
 
-const initialState = {
-  animalsReward: [],
-  numbersReward: [],
-  shapesReward: [],
-  quizzesReward: [],
-};
+const initialState = REWARD_KEYS.reduce((o, k) => ({ ...o, [k]: [] }), {});
 
 const rewardSlice = createSlice({
   name: 'rewards',
   initialState,
   reducers: {
-    addAnimalSticker: (state, action) => {
-      const newReward = action.payload;
-      if (!state.animalsReward.some(reward => reward.name === newReward.name)) {
-        state.animalsReward.push(newReward);
-      }
-    },
-    addNumberSticker: (state, action) => {
-      const newReward = action.payload;
-      if (!state.numbersReward.some(reward => reward.name === newReward.name)) {
-        state.numbersReward.push(newReward);
-      }
-    },
-    addShapeSticker: (state, action) => {
-      const newReward = action.payload;
-      if (!state.shapesReward.some(reward => reward.name === newReward.name)) {
-        state.shapesReward.push(newReward);
-      }
-    },
-    addQuizSticker: (state, action) => {
-      const newReward = action.payload;
-      if (!state.quizzesReward.some(reward => reward.name === newReward.name)) {
-        state.quizzesReward.push(newReward);
-      }
+    addSticker: (state, action) => {
+      const { type, sticker } = action.payload || {};
+      if (!REWARD_KEYS.includes(type)) return;
+      state[type] = mergeRewards(type, state[type], [sticker]);
     },
     setFetchedRewards: (state, action) => {
-      const rewardsData = action.payload;
-
-      state.animalsReward = mergeRewards(
-        state.animalsReward,
-        rewardsData.animalsReward,
-      );
-      state.numbersReward = mergeRewards(
-        state.numbersReward,
-        rewardsData.numbersReward,
-      );
-      state.shapesReward = mergeRewards(
-        state.shapesReward,
-        rewardsData.shapesReward,
-      );
-      state.quizzesReward = mergeRewards(
-        state.quizzesReward,
-        rewardsData.quizzesReward,
-      );
+      const data = action.payload || {};
+      REWARD_KEYS.forEach(k => { state[k] = mergeRewards(k, state[k], data[k]); });
     },
     resetRewardsData: state => {
-      state.animalsReward = '';
-      state.numbersReward = '';
-      state.shapesReward = '';
-      state.quizzesReward = '';
+      REWARD_KEYS.forEach(k => { state[k] = []; });
     },
   },
 });
 
-export const {
-  addAnimalSticker,
-  addNumberSticker,
-  addShapeSticker,
-  addQuizSticker,
-  setFetchedRewards,
-  resetRewardsData,
-} = rewardSlice.actions;
-
+export const { addSticker, setFetchedRewards, resetRewardsData } = rewardSlice.actions;
 export default rewardSlice.reducer;

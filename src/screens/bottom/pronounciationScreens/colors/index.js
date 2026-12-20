@@ -1,3 +1,4 @@
+import { palette } from '../../../../theme';
 import {useNavigation} from '@react-navigation/native';
 import React, {useEffect} from 'react';
 import {
@@ -8,20 +9,21 @@ import {
   View,
 } from 'react-native';
 import Tts from 'react-native-tts';
-import {images} from '../../../../assets/images';
+
 import {useLoaderProvider} from '../../../../contextAPI';
 import {ColorsData} from '../../../../utils/colorsData';
 import {styles} from './styles';
+import { WordCard } from '../../../../components/kz/WordCard';
 import {isTablet, rhp} from '../../../../constants/dimensions';
 import {Strings} from '../../../../constants/strings';
 import { CustomAppBar } from '../../../../components/atoms';
 
 const ColorsScreen = () => {
+  const [speaking, setSpeaking] = React.useState(null);
   const {setLoader} = useLoaderProvider();
   const navigation = useNavigation();
 
   useEffect(() => {
-    setLoader(true);
     setTimeout(() => {
       setLoader(false);
     }, 1000);
@@ -40,19 +42,21 @@ const ColorsScreen = () => {
     };
 
     return (
-      <View style={styles.circleWrapper}>
-        <TouchableOpacity
-          style={[styles.circle, {backgroundColor: color}]}
-          activeOpacity={0.7}
-          onPress={handleSpeakerPress}>
-          <Text style={styles.letterText(color)}>{letter}</Text>
-        </TouchableOpacity>
-      </View>
+      <WordCard
+        label={letter}
+        swatch={color}
+        playing={speaking === letter}
+        onPress={() => {
+          setSpeaking(letter);
+          handleSpeakerPress();
+          setTimeout(() => setSpeaking(null), 1600);
+        }}
+      />
     );
   };
 
   return (
-    <ImageBackground source={images.backgroundImage} style={styles.container}>
+    <View style={[styles.container, { backgroundColor: palette.page }]}>
       <View
         style={{
           marginTop: isTablet ? rhp(20) : rhp(10),
@@ -72,7 +76,7 @@ const ColorsScreen = () => {
         contentContainerStyle={styles.contentContainerStyle}
         showsVerticalScrollIndicator={false}
       />
-    </ImageBackground>
+    </View>
   );
 };
 

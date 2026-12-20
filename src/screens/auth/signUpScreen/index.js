@@ -1,181 +1,102 @@
+import { fontFamily, palette } from '../../../theme';
 import auth from '@react-native-firebase/auth';
-import firestore from '@react-native-firebase/firestore';
 import React, { useState } from 'react';
-import {
-  Alert,
-  Image,
-  ImageBackground,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import FastImage from 'react-native-fast-image';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { useDispatch } from 'react-redux';
-import { images } from '../../../assets/images';
-import {
-  AuthPrompt,
-  HeadingText,
-  TouchableButton,
-} from '../../../components/atoms';
-import { rfs, rhp, wp } from '../../../constants/dimensions';
+import { AuthPrompt, HeadingText, TouchableButton } from '../../../components/atoms';
 import { ScreenNames, Strings } from '../../../constants/strings';
-import {
-  navigate,
-  navigateReset,
-} from '../../../navigationHandler/navigationRef';
+import { navigate, navigateReset } from '../../../navigationHandler/navigationRef';
 import { setNewUser } from '../../../redux/slices/userDataSlice';
 import { styles } from './styles';
-import { InputFieldContainer } from '../../../components/organisms';
+import { EyeToggle, InputFieldContainer } from '../../../components/organisms/inputFieldContainer';
 import { InputField } from '../../../components/molecules';
 import { signUpWithEmail } from '../../../helper';
-import { useKeyboard } from '../../../hooks';
+import { saveUserProfile } from '../../../services/firebase/db';
+import { Icon, InlineError } from '../../../components/kz';
+
+const EMAIL_RE = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+const friendlyAuthError = code =>
+  code.includes('email-already-in-use') ? 'That email already has an account. Try logging in.'
+  : code.includes('weak-password') ? 'Please pick a stronger password (8+ characters).'
+  : code.includes('invalid-email') ? 'Please enter a valid email address.'
+  : code.includes('network') ? 'No internet connection. Please try again.'
+  : 'Could not create the account. Please try again.';
 
 const SignUpScreen = () => {
-  const keyboardStatus = useKeyboard();
+  const dispatch = useDispatch();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const dispatch = useDispatch();
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [emailErrorMessage, setEmailErrorMessage] = useState('');
-  const [passwordErrorMessage, setPasswordErrorMessage] = useState('');
-  const [confirmPasswordErrorMessage, setConfirmPasswordErrorMessage] =
-    useState('');
-
-  const [showPassword, setShowPassword] = useState(false);
-
-  const goToLogin = () => {
-    navigate(ScreenNames.loginScreen);
-  };
-
-  const saveEmailToFirebase = async user => {
-    try {
-      if (user?.uid) {
-        await firestore().collection('users').doc(user.uid).set({
-          email: email,
-        });
-        dispatch(setNewUser(true));
-        console.log('User email saved to Firebase successfully!');
-      } else {
-        console.error('User is not authenticated');
-      }
-    } catch (error) {
-      console.error('Error saving email to Firebase:', error);
-    }
-  };
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   const handleRegister = async () => {
-    setEmailErrorMessage('');
-    setPasswordErrorMessage('');
-    setConfirmPasswordErrorMessage('');
-
-    if (!email || !password || !confirmPassword) {
-      Alert.alert('Error', 'Please fill in all fields.');
-      return;
-    }
-
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
-    if (!emailRegex.test(email)) {
-      Alert.alert('Error', 'Please enter a valid email address.');
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match.');
-      return;
-    }
-
-    if (password.length < 6) {
-      Alert.alert('Error', 'Password must be at least 6 characters.');
-      return;
-    }
-
+    const mail = email.trim();
+    if (!mail || !password || !confirmPassword) return setError('Please fill in all fields.');
+    if (!EMAIL_RE.test(mail)) return setError('Please enter a valid email address.');
+    if (password.length < 8) return setError('Password must be at least 8 characters.');
+    if (password !== confirmPassword) return setError('Passwords do not match.');
+    setError(null);
+    setLoading(true);
     try {
-      await signUpWithEmail(email, password);
+      await signUpWithEmail(mail, password);
       const user = auth().currentUser;
-
-      if (user) {
-        console.log('User account created!');
-        await saveEmailToFirebase(user);
-
-        navigateReset(ScreenNames.profile);
-      } else {
-        Alert.alert('Error', 'User is not authenticated.');
-        // Alert.alert('Error', 'User is not authenticated.');
-      }
-    } catch (error) {
-      console.error(error);
-      // Alert.alert(error, error.message);
-      Alert.alert('error', 'Failed to create account. Please try again.');
+      if (!user) return setError('Please try again.');
+      try { await saveUserProfile({ email: mail }, user.uid); } catch (e) { /* queued/offline: profile step saves again */ }
+      dispatch(setNewUser(true));
+      navigateReset(ScreenNames.profile);
+    } catch (e) {
+      setError(friendlyAuthError(String(e?.code || '')));
+    } finally {
+      setLoading(false);
     }
   };
 
-  return (
-    <ImageBackground source={images.backgroundImage} style={styles.container}>
-      <HeadingText />
-      <InputFieldContainer
-        headingOne={Strings.email}
-        headingTwo={Strings.password}
-        EmailValue={email}
-        onEmailChangeText={setEmail}
-        PasswordValue={password}
-        onPasswordChangeText={setPassword}
-        secureTextEntry
-        inputEmailText={[styles.emailInputField]}
-        inputPasswordText={[styles.passwordInputField]}
-        emailAutCapitalize={'none'}
-        passwordAutoCapitalize={'none'}
-      />
+  const clear = set => t => { set(t); setError(null); };
 
-      <View style={styles.passwordContainer}>
-        <View style={{ flex: 1 }}>
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.container, { backgroundColor: palette.page }]}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
+        <HeadingText title="Let's begin!" sub="A grown-up sets this up." pose="cheer" tint={palette.mintSoft} accent={palette.mint} />
+        <InputFieldContainer
+          headingOne={Strings.email}
+          headingTwo={Strings.password}
+          EmailValue={email}
+          onEmailChangeText={clear(setEmail)}
+          PasswordValue={password}
+          onPasswordChangeText={clear(setPassword)}
+          passwordPlaceholder="At least 8 characters"
+        >
           <InputField
             heading={Strings.confirmPassword}
-            keyboardType="default"
+            icon="lock"
+            placeholder="Type it again"
+            autoCapitalize="none"
+            autoCorrect={false}
+            secureTextEntry={!showConfirm}
             value={confirmPassword}
-            onChangeText={setConfirmPassword}
-            secureTextEntry={!showPassword}
-            inputText={[{ fontSize: rfs(6) }]}
-            autoCapitalize={'none'}
+            onChangeText={clear(setConfirmPassword)}
+            returnKeyType="done"
+            onSubmitEditing={handleRegister}
+            right={<EyeToggle shown={showConfirm} onPress={() => setShowConfirm(v => !v)} />}
           />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Icon name="shield" size={20} color={palette.inkMuted} />
+            <Text style={{ flex: 1, fontFamily: fontFamily.bodyHeavy, fontSize: 14, lineHeight: 18, color: palette.inkMuted }}>
+              Kid-safe: ads are never personalised.
+            </Text>
+          </View>
+          {error ? <InlineError message={error} /> : null}
+        </InputFieldContainer>
+        <View style={{ flex: 1, minHeight: 24 }} />
+        <View style={{ paddingHorizontal: 24, paddingBottom: 40, gap: 20, alignItems: 'center' }}>
+          <TouchableButton title="Create Account" onPress={handleRegister} loading={loading} btnPropStyle={{ width: '100%' }} />
+          <AuthPrompt title={Strings.alreadyHaveAnAccount} buttonText="Log in" onPress={() => navigate(ScreenNames.loginScreen)} />
         </View>
-        <TouchableOpacity
-          style={styles.eyeIconContainer}
-          onPress={() => setShowPassword(!showPassword)}
-        >
-          <Image
-            source={images.icons.eyeIcon}
-            style={[styles.eyeIcon, { opacity: showPassword ? 1 : 0.5 }]}
-          />
-        </TouchableOpacity>
-      </View>
-
-      <View style={{ marginTop: rhp(15) }}>
-        <AuthPrompt
-          title={Strings.alreadyHaveAnAccount}
-          buttonText={Strings.login}
-          onPress={goToLogin}
-        />
-      </View>
-
-      <TouchableButton
-        title={Strings.register}
-        btnPropStyle={{ marginTop: rhp(20), width: wp(80) }}
-        btnInside={{ width: wp(80) }}
-        onPress={handleRegister}
-      />
-
-      {!keyboardStatus && (
-        <View
-          style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
-        >
-          <FastImage
-            source={images.cubConfusedImage}
-            style={styles.imgStyle}
-            resizeMode={FastImage.resizeMode.contain}
-            defaultSource={images.defaultImg}
-          />
-        </View>
-      )}
-    </ImageBackground>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 };
 

@@ -1,11 +1,11 @@
 export const ColorsData = [
-  {letter: 'Red', color: '#FF0000'}, // Red
-  {letter: 'Blue', color: '#0000FF'}, // Blue
-  {letter: 'Green', color: '#008000'}, // Green
-  {letter: 'Yellow', color: '#FFFF00'}, // Yellow
-  {letter: 'Orange', color: '#FFA500'}, // Orange
-  {letter: 'Purple', color: '#800080'}, // Purple
-  {letter: 'Pink', color: '#FFC0CB'}, // Pink
-  {letter: 'Black', color: '#000000'}, // Black
+  {letter: 'Red', color: '#FF4D4F'}, // Red
+  {letter: 'Blue', color: '#3D8BFF'}, // Blue
+  {letter: 'Green', color: '#3FC17E'}, // Green
+  {letter: 'Yellow', color: '#FFD84D'}, // Yellow
+  {letter: 'Orange', color: '#FFA45C'}, // Orange
+  {letter: 'Purple', color: '#9B6BFF'}, // Purple
+  {letter: 'Pink', color: '#FF9AC6'}, // Pink
+  {letter: 'Black', color: '#2B2B33'}, // Black
   {letter: 'White', color: '#FFFFFF'}, // White
 ];

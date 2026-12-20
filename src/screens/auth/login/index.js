@@ -1,8 +1,8 @@
+import { fontFamily, palette } from '../../../theme';
 import React, { useState } from 'react';
-import { Alert, ImageBackground, StatusBar, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { images } from '../../../assets/images';
-import { rfs, rhp, wp } from '../../../constants/dimensions';
+
 import { ScreenNames, Strings } from '../../../constants/strings';
 import {
   navigate,
@@ -11,8 +11,9 @@ import {
 import { styles } from './styles';
 import auth from '@react-native-firebase/auth';
 import firestore from '@react-native-firebase/firestore';
-import { colors } from '../../../constants/colors';
-import { setNewUser } from '../../../redux/slices/userDataSlice';
+
+import { setNewUser, setUserData } from '../../../redux/slices/userDataSlice';
+import { getUserProfile } from '../../../services/firebase/db';
 import { useDispatch } from 'react-redux';
 import {
   AuthPrompt,
@@ -22,13 +23,18 @@ import {
 import { InputFieldContainer } from '../../../components/organisms';
 import { signInWithEmail } from '../../../helper';
 import { useKeyboard } from '../../../hooks';
-import { isIOS } from '@react-native-firebase/app/dist/module/common';
+import { Platform } from 'react-native';
+const isIOS = Platform.OS === 'ios';
+import { InlineError } from '../../../components/kz';
 
 const LoginScreen = () => {
   const keyboardStatus = useKeyboard();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const dispatch = useDispatch();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [notice, setNotice] = useState(null);
 
   const goToRegister = () => {
     navigate(ScreenNames.registerationScreen);
@@ -36,104 +42,105 @@ const LoginScreen = () => {
 
   const handleLogin = async () => {
     if (!email || !password) {
-      Alert.alert('Error', 'Please fill in both fields.');
+      setError('Please fill in both fields.');
       return;
     }
 
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
     if (!emailRegex.test(email)) {
-      Alert.alert('Error', 'Please enter a valid email address.');
+      setError('Please enter a valid email address.');
       return;
     }
 
     if (password.length < 6) {
-      Alert.alert('Error', 'Password must be at least 6 characters.');
+      setError('Password must be at least 6 characters.');
       return;
     }
 
+    setError(null);
+    setLoading(true);
     try {
       await signInWithEmail(email, password);
       console.log('User logged in successfully!');
 
       const user = auth().currentUser;
-      if (user) {
-        const userEmail = user.email;
-        console.log('🚀 ~ handleLogin ~ userEmail:', userEmail);
-
-        const userDoc = await firestore()
-          .collection('users')
-          .where('email', '==', userEmail)
-          .get();
-
-        if (!userDoc.empty) {
-          const userData = userDoc.docs[0].data();
-          console.log('User data fetched:', userData);
-
-          // Optionally, you can store this data in a global state or Redux store
-          // dispatch(setUserData(userData));
-          dispatch(setNewUser(false));
-          navigateReset('BottomStack', { screen: ScreenNames.homeScreen });
-        } else {
-          console.log('User data not found in Firestore');
-          Alert.alert('Error', 'User data not found.');
-        }
+      if (!user) {
+        setError('Please log in again.');
+        return;
+      }
+      // Read the parent's own document (no collection query, works with locked-down rules).
+      let profile = null;
+      try {
+        profile = await getUserProfile(user.uid);
+      } catch (e) {
+        profile = null; // offline: cached profile in redux-persist still works
+      }
+      dispatch(setNewUser(false));
+      if (profile && profile.username) {
+        dispatch(setUserData({ username: profile.username, gender: profile.gender, age: profile.age, avatar: profile.avatar }));
+        navigateReset('BottomStack', { screen: ScreenNames.homeScreen });
       } else {
-        Alert.alert('Error', 'User is not authenticated.');
+        // Account exists but the child profile was never finished.
+        navigateReset(ScreenNames.profile);
       }
     } catch (error) {
       console.error('Login failed', error);
-      Alert.alert(
-        'Error',
-        'Login failed. Please check your credentials and try again.',
+      const code = error?.code || '';
+      setError(
+        code.includes('network')
+          ? 'No internet connection. Please try again.'
+          : code.includes('too-many-requests')
+          ? 'Too many tries. Please wait a minute and try again.'
+          : 'That email or password is not right. Please try again.',
       );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const forgotPassword = async () => {
+    if (!email) {
+      setNotice(null);
+      setError('Type your email first, then tap Forgot password.');
+      return;
+    }
+    try {
+      await auth().sendPasswordResetEmail(email.trim());
+      setError(null);
+      setNotice('We sent a reset link to ' + email.trim() + '.');
+    } catch (e) {
+      setNotice(null);
+      setError(String(e?.code || '').includes('network') ? 'No internet connection. Please try again.' : 'We could not send a reset link to that email.');
     }
   };
 
   return (
-    <ImageBackground source={images.backgroundImage} style={styles.container}>
-      {/* <StatusBar
-        backgroundColor={colors.PURPLE.backgroundClr}
-        translucent={true}
-      /> */}
-      <HeadingText />
-      <InputFieldContainer
-        headingOne={Strings.email}
-        headingTwo={Strings.password}
-        EmailValue={email}
-        onEmailChangeText={setEmail}
-        PasswordValue={password}
-        onPasswordChangeText={setPassword}
-        secureTextEntry
-        inputEmailText={{ fontSize: wp(5) }}
-        inputPasswordText={{ fontSize: wp(5) }}
-        emailAutCapitalize={'none'}
-        passwordAutoCapitalize={'none'}
-      />
-
-      {/* <View style={{marginTop: rhp(10)}}> */}
-      <AuthPrompt
-        title={Strings.dntHaveAnAccount}
-        buttonText={Strings.register}
-        onPress={goToRegister}
-      />
-      {/* </View> */}
-      <TouchableButton
-        title={Strings.login}
-        btnPropStyle={{ width: wp(80), marginTop: rhp(50) }}
-        btnInside={{ width: wp(80) }}
-        onPress={handleLogin}
-      />
-      {!keyboardStatus && (
-        <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-          <FastImage
-            source={images.cubHeyImage}
-            style={styles.imgStyle}
-            resizeMode={FastImage.resizeMode.contain}
-            defaultSource={images.defaultImg}
-          />
+    <KeyboardAvoidingView behavior={isIOS ? 'padding' : undefined} style={[styles.container, { backgroundColor: palette.page }]}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
+        <HeadingText title="Welcome back!" sub="Grown-ups, log in here." pose="wave" tint={palette.skySoft} accent={palette.sky} />
+        <InputFieldContainer
+          headingOne={Strings.email}
+          headingTwo={Strings.password}
+          EmailValue={email}
+          onEmailChangeText={t => { setEmail(t); setError(null); }}
+          PasswordValue={password}
+          onPasswordChangeText={t => { setPassword(t); setError(null); }}
+          passwordPlaceholder="Your password"
+          onPasswordSubmitEditing={handleLogin}
+        >
+          <Pressable onPress={forgotPassword} hitSlop={10} accessibilityRole="link" style={{ alignSelf: 'flex-end' }}>
+            <Text style={{ fontFamily: fontFamily.bodyHeavy, fontSize: 15, lineHeight: 24, color: palette.skyStrong }}>Forgot password?</Text>
+          </Pressable>
+          {error ? <InlineError message={error} /> : null}
+          {notice ? <Text style={{ fontFamily: fontFamily.bodyBold, fontSize: 15, color: palette.mintStrong }}>{notice}</Text> : null}
+        </InputFieldContainer>
+        <View style={{ flex: 1, minHeight: 24 }} />
+        <View style={{ paddingHorizontal: 24, paddingBottom: 40, gap: 20, alignItems: 'center' }}>
+          <TouchableButton title="Log In" onPress={handleLogin} loading={loading} btnPropStyle={{ width: '100%' }} />
+          <AuthPrompt title="New to Kiddu Island? " buttonText="Sign up" onPress={goToRegister} />
         </View>
-      )}
-    </ImageBackground>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 };
 export default LoginScreen;

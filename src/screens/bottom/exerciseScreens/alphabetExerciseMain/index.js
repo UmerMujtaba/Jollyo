@@ -1,6 +1,8 @@
+import { palette } from '../../../../theme';
 import { useNavigation } from '@react-navigation/native';
 import LottieView from 'lottie-react-native';
 import React, { useEffect, useState } from 'react';
+import { Pressable, StyleSheet } from 'react-native';
 import {
   Alert,
   Animated,
@@ -18,16 +20,13 @@ import Tts from 'react-native-tts';
 import Voice from '@dev-amirzubair/react-native-voice';
 import { useDispatch, useSelector } from 'react-redux';
 import { images } from '../../../../assets/images';
-import {
-  CustomAppBar,
-  CustomBottomTab,
-  ExerciseHeader,
-} from '../../../../components/atoms';
-import { hp, rhp } from '../../../../constants/dimensions';
+
 import { Strings } from '../../../../constants/strings';
 import { useNetworkImageHandler } from '../../../../hooks';
 import { setAlphabetProgress } from '../../../../redux/slices/alphabetsExerciseSlice';
-import { styles } from './styles';
+
+import { BodyLg, Hero, IconButton, Kiddu, KZButton, Label, Title, TopBar, GoldStar } from '../../../../components/kz';
+import { Icon } from '../../../../components/kz/Icon';
 
 const AlphabetsExerciseMain = ({ route }) => {
   const navigation = useNavigation();
@@ -38,13 +37,14 @@ const AlphabetsExerciseMain = ({ route }) => {
   const { imageError, setImageError, isConnected } = useNetworkImageHandler();
   const progressAnim = useState(new Animated.Value(1))[0];
   const [showModal, setShowModal] = useState(false);
+  const [tryAgain, setTryAgain] = useState(false);
   const progressFromRedux = useSelector(
     state =>
       state.alphabetsExerciseReducer.alphabetsExerciseList[index]?.progress,
   );
 
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState(
-    progressFromRedux || 0,
+    Math.min(progressFromRedux || 0, letterData.exercises.length - 1),
   );
   const currentExercise = letterData.exercises[currentExerciseIndex];
   const currentExerciseRef = React.useRef(currentExercise);
@@ -98,38 +98,29 @@ const AlphabetsExerciseMain = ({ route }) => {
   const onSpeechError = e => {
     console.log('Speech error: ', e.error);
     setIsListening(false);
-    Alert.alert('Oops!', 'Try again!');
+    setTryAgain(true);
   };
 
+  // Move between words. Redux is updated outside the state updater
+  // (dispatching inside it updates other screens mid-render).
+  const goTo = newIndex => {
+    if (newIndex < 0 || newIndex > letterData.exercises.length - 1) return;
+    setCurrentExerciseIndex(newIndex);
+    dispatch(setAlphabetProgress({ index, progress: newIndex }));
+    setRecognizedText('');
+    setTryAgain(false);
+    setImageError(false);
+  };
   const handleNext = () => {
-    if (!isConnected || imageError) {
-      console.log(
-        'Cannot select option. No internet connection or image loading error.',
-      );
-      Alert.alert('Internet Required', 'Please turn on your Internet.', [
-        { text: 'OK' },
-      ]);
+    if (currentExerciseIndex >= letterData.exercises.length - 1) {
+      // Last word: the letter is finished (gets its star on the A–Z grid).
+      dispatch(setAlphabetProgress({ index, progress: letterData.exercises.length }));
+      navigation.goBack();
       return;
     }
-    if (currentExerciseIndex < letterData.exercises.length - 1) {
-      setCurrentExerciseIndex(prevIndex => {
-        const newIndex = prevIndex + 1;
-        dispatch(setAlphabetProgress({ index, progress: newIndex }));
-        return newIndex;
-      });
-      setRecognizedText('');
-    }
+    goTo(currentExerciseIndex + 1);
   };
-
-  const handleBack = () => {
-    if (currentExerciseIndex > 0) {
-      setCurrentExerciseIndex(prevIndex => {
-        const newIndex = prevIndex - 1;
-        dispatch(setAlphabetProgress({ index, progress: newIndex }));
-        return newIndex;
-      });
-    }
-  };
+  const handleBack = () => goTo(currentExerciseIndex - 1);
 
   const handleSpeakerPress = async () => {
     try {
@@ -166,7 +157,7 @@ const AlphabetsExerciseMain = ({ route }) => {
         enableVibrateFallback: true,
         ignoreAndroidSystemSettings: false,
       });
-      Alert.alert('Oops!', 'Try again!');
+      setTryAgain(true);
     }
   };
 
@@ -200,6 +191,7 @@ const AlphabetsExerciseMain = ({ route }) => {
       return;
     }
     try {
+      setTryAgain(false);
       setRecognizedText('Listening...');
       await Voice.start('en-US');
     } catch (e) {
@@ -227,91 +219,98 @@ const AlphabetsExerciseMain = ({ route }) => {
     navigation.goBack();
   };
 
+  const word = currentExercise?.name || '';
+  const total = letterData.exercises.length;
+  const bars = [16, 30, 44, 26, 52, 34, 20, 40, 24];
   return (
-    <ImageBackground source={images.backgroundImage} style={styles.container}>
-      <View
-        style={{
-          marginTop: hp(4),
-          marginBottom: rhp(15),
-        }}
-      >
-        <CustomAppBar
-          title={Strings.alphabets}
-          questionMark
-          speaker
-          onSpeakerPress={handleSpeakerPress}
-          onBackPress={goBack}
-          back
-        />
-      </View>
-      <View style={styles.body}>
-        <View style={[styles.body, styles.bodyInside]}>
-          <ExerciseHeader
-            letter={`Lesson ${letterData.letter}`}
-            currentExerciseIndex={currentExerciseIndex + 1}
-            totalExercises={letterData.exercises.length}
-            progress={progress}
-          />
-          <View style={styles.imgContainer}>
+    <View style={styles2.root}>
+      <TopBar onBack={goBack} progress={(currentExerciseIndex + 1) / total} caption={`${currentExerciseIndex + 1} of ${total}`} />
+      <View style={styles2.pad}>
+        <View style={styles2.letterCard}>
+          <View style={styles2.blobA} /><View style={styles2.blobB} />
+          <Text style={styles2.upper}>{letterData.letter}</Text>
+          <Text style={styles2.lower}>{String(letterData.letter).toLowerCase()}</Text>
+          <View style={styles2.picture}>
             <FastImage
+              key={currentExercise?.image}
               defaultSource={images.defaultImg}
-              source={
-                imageError || !isConnected
-                  ? images.defaultImg
-                  : { uri: currentExercise.image }
-              }
-              style={styles.imgStyle}
+              source={imageError || !isConnected ? images.defaultImg : { uri: currentExercise.image }}
+              style={styles2.pictureImg}
               onError={() => setImageError(true)}
-              resizeMode={FastImage.resizeMode.cover}
+              resizeMode={FastImage.resizeMode.contain}
             />
           </View>
-          <Text style={styles.letterText}>{letterData.letter}</Text>
-          <Text style={styles.itemName}>{currentExercise.name}</Text>
-          <Text style={styles.speechedText}>
-            Recognized Text: {recognizedText}
-          </Text>
         </View>
+        <View style={styles2.wordRow}>
+          <Hero numberOfLines={1} adjustsFontSizeToFit>{word}</Hero>
+          <IconButton icon="speaker" tint={palette.sunSoft} onPress={handleSpeakerPress} accessibilityLabel={`Hear ${word}`} />
+        </View>
+        {tryAgain ? <Label style={styles2.oops} accessibilityLiveRegion="polite">Oops! Try again. Tap the mic and say it.</Label> : null}
       </View>
 
-      {showModal && (
-        <Modal
-          visible={showModal}
-          animationType="slide"
-          transparent={true}
-          statusBarTranslucent={true}
-          onRequestClose={() => setShowModal(false)}
-        >
-          <TouchableOpacity
-            style={styles.modalContainer}
-            onPress={() => setShowModal(false)}
-          >
-            <View style={styles.modalContent}>
-              <LottieView
-                source={require('../../../../assets/lottie/giftBox.json')}
-                autoPlay
-                loop={true}
-                style={styles.fireworksAnimation}
-                duration={5000}
-              />
-              <Text style={styles.stickerText}>{Strings.wellDone}</Text>
+      <View style={styles2.micEdge} />
+      <View style={[styles2.micPanel, isListening && { backgroundColor: palette.skySoft }]}>
+        <View style={styles2.navRow}>
+          <IconButton icon="back" onPress={handleBack} accessibilityLabel="Previous word" disabled={currentExerciseIndex === 0} />
+          <Pressable
+            onPress={toggleListening}
+            accessibilityRole="button"
+            accessibilityLabel={isListening ? 'Stop listening' : 'Tap and say it'}
+            style={[styles2.mic, isListening && styles2.micOn]}>
+            <Icon name="speak" size={60} strokeWidth={2.6} color={isListening ? palette.white : palette.ink} />
+          </Pressable>
+          <IconButton icon="arrow" onPress={handleNext} accessibilityLabel="Next word" />
+        </View>
+        {isListening ? (
+          <View style={styles2.wave}>{bars.map((h, i) => <View key={i} style={[styles2.bar, { height: h }]} />)}</View>
+        ) : null}
+        <Title>{isListening ? 'Listening…' : 'Tap and say it!'}</Title>
+      </View>
 
-              <TouchableOpacity
-                style={styles.closeButton}
-                onPress={() => setShowModal(false)}
-              >
-                <Text style={styles.closeButtonText}>{Strings.close}</Text>
-              </TouchableOpacity>
-            </View>
-          </TouchableOpacity>
-        </Modal>
-      )}
-      <CustomBottomTab
-        onNext={handleNext}
-        onBack={handleBack}
-        onSpeak={toggleListening}
-      />
-    </ImageBackground>
+      <Modal visible={showModal} animationType="fade" statusBarTranslucent onRequestClose={() => setShowModal(false)}>
+        <View style={styles2.success}>
+          <LottieView source={require('../../../../assets/lottie/fireworks.json')} autoPlay loop={false} style={StyleSheet.absoluteFill} />
+          <Kiddu pose="cheer" size={260} accessibilityLabel="Kiddu cheering" />
+          <View style={styles2.stars}>
+            <GoldStar size={48} />
+            <View style={{ marginBottom: 14 }}><GoldStar size={64} /></View>
+            <GoldStar size={48} />
+          </View>
+          <Text style={styles2.great}>Great job!</Text>
+          <BodyLg style={{ color: palette.mintStrong, textAlign: 'center' }}>{`You said "${word}" perfectly!`}</BodyLg>
+          <View style={styles2.successBtns}>
+            <KZButton title="Next word" icon="arrow" onPress={() => { setShowModal(false); handleNext(); }} />
+            <KZButton title="Say it again" variant="ghost" icon="undo" onPress={() => setShowModal(false)} />
+          </View>
+        </View>
+      </Modal>
+    </View>
   );
 };
 
 export default AlphabetsExerciseMain;
+
+const styles2 = StyleSheet.create({
+  root: { flex: 1, backgroundColor: palette.page },
+  pad: { paddingHorizontal: 24, paddingTop: 8 },
+  blobA: { position: 'absolute', width: 170, height: 170, borderRadius: 85, backgroundColor: 'rgba(255,255,255,0.55)', right: -60, top: -70 },
+  blobB: { position: 'absolute', width: 90, height: 90, borderRadius: 45, backgroundColor: 'rgba(255,255,255,0.4)', left: -30, bottom: -40 },
+  letterCard: { height: 300, borderRadius: 28, backgroundColor: palette.sky, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  upper: { fontFamily: 'Baloo2-ExtraBold', fontSize: 150, lineHeight: 170, color: palette.ink },
+  lower: { fontFamily: 'Baloo2-ExtraBold', fontSize: 108, lineHeight: 130, color: palette.white, marginTop: 30 },
+  picture: { position: 'absolute', right: 18, bottom: 18, width: 104, height: 104, borderRadius: 32, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', elevation: 3, shadowColor: palette.ink, shadowOpacity: 0.1, shadowRadius: 11, shadowOffset: { width: 0, height: 8 } },
+  pictureImg: { width: 92, height: 92, borderRadius: 24 },
+  wordRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, marginTop: 20 },
+  oops: { textAlign: 'center', color: palette.oopsStrong, marginTop: 10 },
+  micEdge: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 266, borderTopLeftRadius: 44, borderTopRightRadius: 44, backgroundColor: palette.sunken },
+  micPanel: { position: 'absolute', left: 0, right: 0, bottom: 0, minHeight: 260, justifyContent: 'center', paddingTop: 20, paddingBottom: 36, borderTopLeftRadius: 44, borderTopRightRadius: 44, backgroundColor: palette.white, alignItems: 'center', gap: 12 },
+  navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: 'stretch', paddingHorizontal: 24 },
+  mic: { width: 132, height: 132, borderRadius: 66, backgroundColor: palette.sky, alignItems: 'center', justifyContent: 'center', borderWidth: 14, borderColor: palette.skySoft },
+  micOn: { backgroundColor: palette.skyStrong, borderColor: 'rgba(77,166,255,0.3)' },
+  wave: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 52 },
+  bar: { width: 9, borderRadius: 9, backgroundColor: palette.sky },
+  success: { flex: 1, backgroundColor: palette.mintSoft, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 10 },
+  stars: { flexDirection: 'row', alignItems: 'flex-end', gap: 4 },
+  great: { fontFamily: 'Baloo2-ExtraBold', fontSize: 48, lineHeight: 54, color: palette.ink },
+  successBtns: { alignSelf: 'stretch', gap: 16, marginTop: 24 },
+});

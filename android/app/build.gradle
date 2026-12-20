@@ -24,6 +24,9 @@ react {
     //   skip the bundling of the JS bundle and the assets. Default is "debug", "debugOptimized".
     //   If you add flavors like lite, prod, etc. you'll have to list your debuggableVariants.
     // debuggableVariants = ["liteDebug", "liteDebugOptimized", "prodDebug", "prodDebugOptimized"]
+    // KidduZone: bundle the JS into debug APKs too, so a shared debug APK runs
+    // without Metro. (Metro is still used automatically when it is running.)
+    debuggableVariants = []
 
     /* Bundling */
     //   A list containing the node command and its flags. Default is just 'node'.
@@ -79,13 +82,23 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.kiddu"
+    namespace "com.kidduisland.app"
     defaultConfig {
-        applicationId "com.kiddu"
+        applicationId "com.kidduisland.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
+    }
+    // One APK per CPU type instead of one APK carrying all four (much smaller files).
+    // Phones use arm64-v8a; the emulator uses x86_64. Play Store builds use an .aab anyway.
+    splits {
+        abi {
+            enable true
+            reset()
+            include "arm64-v8a", "armeabi-v7a", "x86_64"
+            universalApk false
+        }
     }
     signingConfigs {
         debug {

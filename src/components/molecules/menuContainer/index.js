@@ -2,15 +2,11 @@ import { useNavigation } from '@react-navigation/native';
 import React from 'react';
 import { View } from 'react-native';
 import { useDispatch } from 'react-redux';
-import { images } from '../../../assets/images';
 import { ScreenNames, Strings, soundAssets } from '../../../constants';
 import { navigateReset } from '../../../navigationHandler/navigationRef';
 import { resetProgress } from '../../../redux/slices/alphabetsExerciseSlice';
-import { resetAnimals } from '../../../redux/slices/animalExerciseSlice';
-import { resetGame } from '../../../redux/slices/gameExerciseSlice';
-import { resetExercise } from '../../../redux/slices/numbersExerciseSlice';
 import { resetRewardsData } from '../../../redux/slices/rewardsSlice';
-import { resetState } from '../../../redux/slices/shapesExerciseSlice';
+import { resetGameProgress } from '../../../redux/slices/gameProgressSlice';
 import { resetUserData } from '../../../redux/slices/userDataSlice';
 import { MenuItemTile } from '../../atoms';
 import { styles } from './styles';
@@ -30,11 +26,8 @@ export const MenuContainer = () => {
     dispatch(resetUserData());
     // dispatch(resetTimer());
     dispatch(resetRewardsData());
+    dispatch(resetGameProgress());
     dispatch(resetProgress());
-    dispatch(resetAnimals());
-    dispatch(resetGame());
-    dispatch(resetState());
-    dispatch(resetExercise());
 
     setTimeout(() => {
       signOut();
@@ -57,31 +50,15 @@ export const MenuContainer = () => {
 
   return (
     <View style={styles.container}>
-      <MenuItemTile
-        title={Strings.kidsProfileSetting}
-        subHeading={Strings.manageYourKidsProfile}
-        imageSource={images.icons.profileIcon}
-        onPress={() => navigation.navigate(ScreenNames.UnderProgressScreen)}
-        isDisabled={true}
-      />
-      <MenuItemTile
-        title={Strings.kidActivityStats}
-        subHeading={Strings.reviewYourKidGoals}
-        imageSource={images.icons.statsIcon}
-        onPress={handlePremium}
-      />
-      <MenuItemTile
-        title={Strings.userGuide}
-        subHeading={Strings.goThroughGuideForApp}
-        imageSource={images.icons.guideIcon}
-        onPress={handleUserGuide}
-      />
-      <MenuItemTile
-        title={Strings.logout}
-        subHeading={Strings.seeYouSoon}
-        imageSource={images.icons.logoutIcon}
-        onPress={handleClearData}
-      />
+      <MenuItemTile index={0} icon="user" title={Strings.kidsProfileSetting} subHeading={Strings.manageYourKidsProfile}
+        onPress={() => navigation.navigate(ScreenNames.AuthStack, { screen: ScreenNames.profile, params: { editing: true } })} />
+      <MenuItemTile index={1} icon="stats" title={Strings.kidActivityStats} subHeading={Strings.reviewYourKidGoals}
+        onPress={() => navigation.navigate(ScreenNames.UnderProgressScreen)} />
+      <MenuItemTile index={2} icon="book" title={Strings.userGuide} subHeading={Strings.goThroughGuideForApp} onPress={handleUserGuide} />
+      <MenuItemTile index={3} icon="clock" title="Manage Screen Time" subHeading="Daily limit for play time"
+        onPress={() => navigation.navigate(ScreenNames.screenTimeScreen)} />
+      <MenuItemTile index={4} icon="crown" title="Premium" tag="PRO" subHeading="Unlock everything, no ads" onPress={handlePremium} />
+      <MenuItemTile danger icon="logout" title={Strings.logout} subHeading={Strings.seeYouSoon} onPress={handleClearData} />
     </View>
   );
 };

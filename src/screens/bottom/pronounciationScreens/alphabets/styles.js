@@ -8,9 +8,9 @@ export const styles = StyleSheet.create({
     paddingTop: hp(8),
   },
   columnWrapperStyle: {
-    justifyContent: 'space-around',
-    marginTop: rhp(20),
-    marginBottom: rhp(20),
+    justifyContent: 'space-between',
+    paddingHorizontal: 24,
+    marginTop: 12,
   },
   contentContainerStyle: {
     paddingVertical: rhp(20),

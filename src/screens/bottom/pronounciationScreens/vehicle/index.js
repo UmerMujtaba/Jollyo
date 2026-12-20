@@ -1,3 +1,4 @@
+import { palette } from '../../../../theme';
 import React, {useEffect} from 'react';
 import {
   FlatList,
@@ -7,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import Tts from 'react-native-tts';
-import {images} from '../../../../assets/images';
+
 import {isTablet, rhp} from '../../../../constants/dimensions';
 import {useLoaderProvider} from '../../../../contextAPI';
 import {VehiclesData} from '../../../../utils/vehiclesData';
@@ -20,49 +21,36 @@ const Vehicle = () => {
   const {setLoader} = useLoaderProvider();
   const navigation = useNavigation();
   useEffect(() => {
-    setLoader(true);
     setTimeout(() => {
       setLoader(false);
     }, 1000);
     return () => setLoader(false);
   }, [setLoader]);
-  const renderItem = ({item}) => {
+  const renderItem = ({item, index}) => {
     console.log('🚀 ~ renderItem ~ item:', item);
     const {letter, image} = item;
     const handleSpeakerPress = () => {
       console.log('🚀 ~ handleSpeakerPress ~ item:', item);
       const word = item.letter;
       console.log('🚀 ~ handleSpeakerPress ~ word:', word);
-      Tts.speak(word);
-      Tts.setDefaultVoice('com.apple.speech.synthesis.voice.Albert');
-      Tts.setDefaultPitch(0.7);
-      Tts.setDefaultRate(0.5, true);
+      Tts.stop();
+      Tts.speak(word, { rate: 0.48, pitch: 1.0 });
     };
     return (
       <View>
         <AlphabetComponent
+          kind="vehicle"
+          index={index}
           letter={letter}
           URI={image}
-          soundFile={''}
-          playingSound={''}
-          setPlayingSound={''}
+          onPress={handleSpeakerPress}
         />
-        <View style={{alignSelf: 'center', marginTop: rhp(10)}}>
-          <View style={styles.btnContainer} activeOpacity={0.7}>
-            <TouchableOpacity
-              style={[styles.btnContainer, styles.btnContainerInside]}
-              activeOpacity={0.7}
-              onPress={handleSpeakerPress}>
-              <Text style={styles.animalName}>{letter}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
       </View>
     );
   };
 
   return (
-    <ImageBackground source={images.backgroundImage} style={styles.container}>
+    <View style={[styles.container, { backgroundColor: palette.page }]}>
       <View
         style={{
           marginTop: isTablet ? rhp(20) : rhp(10),
@@ -82,7 +70,7 @@ const Vehicle = () => {
         contentContainerStyle={styles.contentContainerStyle}
         showsVerticalScrollIndicator={false}
       />
-    </ImageBackground>
+    </View>
   );
 };
 

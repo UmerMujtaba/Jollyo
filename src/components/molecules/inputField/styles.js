@@ -1,12 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { colors, fonts, rfs, wp } from '../../../constants';
+import { fontFamily, palette } from '../../../theme';
 
 export const styles = StyleSheet.create({
-  heading: {
-    fontFamily: fonts.SF_PRO_TEXT.Fredoka.Medium,
-    fontSize: rfs(5),
-    color: colors.YELLOW.mildYellow,
-    letterSpacing: 1,
-    marginBottom: wp(2),
-  },
+  container: {},
+  heading: { fontFamily: fontFamily.bodyHeavy, fontSize: 14, lineHeight: 18, color: palette.ink, marginBottom: 8 },
 });

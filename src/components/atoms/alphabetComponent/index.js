@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -7,15 +8,16 @@ import {
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Sound from 'react-native-nitro-sound';
-import { images } from '../../../assets/images';
-import {
-  colors,
-  rhp
-} from '../../../constants';
+
 import { useNetworkImageHandler } from '../../../hooks';
-import { styles } from './styles';
+
+import { WordCard } from '../../kz/WordCard';
+import { LetterArt, NumberArt, ShapeWordArt, tintFor } from '../../kz/LearnArt';
+import { VehiclePic } from '../../kz/LearnPictures';
 
 export const AlphabetComponent = ({
+  kind,
+  index = 0,
   letter,
   soundFile,
   URI,
@@ -77,41 +79,21 @@ export const AlphabetComponent = ({
     }
   };
 
-  if (!isConnected) {
-    return (
-      <ActivityIndicator size={'large'} color={colors.ORANGE.darkOrange} />
-    );
-  }
-
-
   return (
-    <View
-      style={styles.container}
-      activeOpacity={0.7}
-      onPress={onPress || playPause}>
-      <TouchableOpacity
-        style={[
-          styles.container,
-          {
-            height: rhp(150),
-            backgroundColor: colors.BLUE.secondary,
-            borderTopColor: 'orange',
-            borderLeftColor: 'orange',
-            borderRightColor: 'orange',
-            borderBottomColor: 'white',
-            justifyContent: 'center',
-          },
-        ]}
-        activeOpacity={0.7}
-        onPress={onPress || playPause}>
-        <FastImage
-          defaultSource={images.defaultImg}
-          source={imageError || !isConnected ? images.defaultImg : {uri: URI}}
-          resizeMode={FastImage.resizeMode.cover}
-          style={styles.img}
-          onError={() => setImageError(true)}
-        />
-      </TouchableOpacity>
-    </View>
+    <WordCard
+      label={letter}
+      tint={kind === 'letter' ? tintFor(index).fill : kind ? tintFor(index).soft : undefined}
+      art={
+        kind === 'letter' ? <LetterArt letter={String(letter)} size={110} />
+        : kind === 'number' ? <NumberArt n={letter} size={110} dot={tintFor(index + 2).fill} />
+        : kind === 'shape' ? <ShapeWordArt name={letter} size={96} />
+        : kind === 'vehicle' ? <VehiclePic name={letter} size={120} />
+        : undefined
+      }
+      uri={imageError ? null : URI}
+      offline={!isConnected}
+      playing={isPlaying}
+      onPress={onPress || playPause}
+    />
   );
 };

@@ -1,7 +1,8 @@
+import { palette } from '../../../../theme';
 import {useNavigation} from '@react-navigation/native';
 import React, {useEffect, useState} from 'react';
 import {FlatList, ImageBackground, View} from 'react-native';
-import {images} from '../../../../assets/images';
+
 import {isTablet, rhp} from '../../../../constants/dimensions';
 import {useLoaderProvider} from '../../../../contextAPI';
 import {alphabetData} from '../../../../utils/alphabetsScreenData';
@@ -15,17 +16,18 @@ const AlphabetsScreen = ({route}) => {
   const navigation = useNavigation();
 
   useEffect(() => {
-    setLoader(true);
     setTimeout(() => {
       setLoader(false);
     }, 1000);
     return () => setLoader(false);
   }, [setLoader]);
-  const renderItem = ({item}) => {
+  const renderItem = ({item, index}) => {
     console.log('🚀 ~ renderItem ~ item:', item);
     const {letter, image, soundFile} = item;
     return (
       <AlphabetComponent
+        kind="letter"
+        index={index}
         letter={letter}
         URI={image}
         soundFile={soundFile}
@@ -35,7 +37,7 @@ const AlphabetsScreen = ({route}) => {
     );
   };
   return (
-    <ImageBackground source={images.backgroundImage} style={styles.container}>
+    <View style={[styles.container, { backgroundColor: palette.page }]}>
       <View
         style={{
           marginTop: isTablet ? rhp(20) : rhp(10),
@@ -55,7 +57,7 @@ const AlphabetsScreen = ({route}) => {
         contentContainerStyle={styles.contentContainerStyle}
         showsVerticalScrollIndicator={false}
       />
-    </ImageBackground>
+    </View>
   );
 };
 

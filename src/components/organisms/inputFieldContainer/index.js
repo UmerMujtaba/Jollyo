@@ -1,84 +1,57 @@
 import React, { useState } from 'react';
-import { Image, TouchableOpacity, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Strings } from '../../../constants/strings';
 import { styles } from './styles';
 import { InputField } from '../../molecules';
-import { images } from '../../../assets/images';
+import { Icon } from '../../kz/Icon';
+import { palette } from '../../../theme';
 
+export const EyeToggle = ({ shown, onPress }) => (
+  <Pressable onPress={onPress} hitSlop={10} accessibilityRole="button" accessibilityLabel={shown ? 'Hide password' : 'Show password'} style={styles.eye}>
+    <Icon name={shown ? 'eyeOff' : 'eye'} size={22} color={palette.inkMuted} />
+  </Pressable>
+);
+
+// Email + password pair, as in the Log in / Sign up designs.
 export const InputFieldContainer = ({
-  headingOne,
-  headingTwo,
-  EmailValue,
-  PasswordValue,
-  onEmailChangeText,
-  onPasswordChangeText,
-  secureTextEntry,
-  showEmailSoftInputOnFocus,
-  showPasswordSoftInputOnFocus,
-  emailAutoCorrect,
-  passwordAutoCorrect,
-  emailAutoFocus,
-  passwordAutoFocus,
-  emailReturnKeyType,
-  PasswordReturnKeyType,
-  emailBlurOnSubmit,
-  PasswordBlurOnSubmit,
-  onEmailSubmitEditing,
-  onPasswordSubmitEditing,
-  // maxLength,
-  emailAutCapitalize,
-  passwordAutoCapitalize,
-  inputEmailText,
-  inputPasswordText,
+  headingOne, headingTwo, EmailValue, PasswordValue, onEmailChangeText, onPasswordChangeText,
+  emailAutCapitalize, passwordAutoCapitalize, inputEmailText, inputPasswordText,
+  emailPlaceholder = 'you@email.com', passwordPlaceholder = 'Your password',
+  onEmailSubmitEditing, onPasswordSubmitEditing, emailReturnKeyType, PasswordReturnKeyType, children,
 }) => {
   const [showPassword, setShowPassword] = useState(false);
-
   return (
     <View style={styles.container}>
       <InputField
-        autoCapitalize={emailAutCapitalize}
         heading={headingOne}
+        icon="mail"
+        placeholder={emailPlaceholder}
         keyboardType={Strings.emailType}
+        autoCapitalize={emailAutCapitalize || 'none'}
+        autoCorrect={false}
+        autoComplete="email"
+        textContentType="emailAddress"
         value={EmailValue}
         onChangeText={onEmailChangeText}
-        showSoftInputOnFocus={showEmailSoftInputOnFocus}
-        autoFocus={emailAutoFocus}
-        returnKeyType={emailReturnKeyType}
-        blurOnSubmit={emailBlurOnSubmit}
-        autoCorrect={emailAutoCorrect}
+        returnKeyType={emailReturnKeyType || 'next'}
         onSubmitEditing={onEmailSubmitEditing}
-        // maxLength={maxLength}
         inputText={inputEmailText}
       />
-      <View style={styles.passwordContainer}>
-        <View style={{ flex: 1 }}>
-          <InputField
-            autoCapitalize={passwordAutoCapitalize}
-            heading={headingTwo}
-            keyboardType={Strings.default}
-            value={PasswordValue}
-            onChangeText={onPasswordChangeText}
-            secureTextEntry={!showPassword}
-            showSoftInputOnFocus={showPasswordSoftInputOnFocus}
-            autoFocus={passwordAutoFocus}
-            returnKeyType={PasswordReturnKeyType}
-            blurOnSubmit={PasswordBlurOnSubmit}
-            autoCorrect={passwordAutoCorrect}
-            onSubmitEditing={onPasswordSubmitEditing}
-            // maxLength={maxLength}
-            inputText={inputPasswordText}
-          />
-        </View>
-        <TouchableOpacity
-          style={styles.eyeIconContainer}
-          onPress={() => setShowPassword(!showPassword)}
-        >
-          <Image
-            source={images.icons.eyeIcon}
-            style={[styles.eyeIcon, { opacity: showPassword ? 1 : 0.5 }]}
-          />
-        </TouchableOpacity>
-      </View>
+      <InputField
+        heading={headingTwo}
+        icon="lock"
+        placeholder={passwordPlaceholder}
+        autoCapitalize={passwordAutoCapitalize || 'none'}
+        autoCorrect={false}
+        secureTextEntry={!showPassword}
+        value={PasswordValue}
+        onChangeText={onPasswordChangeText}
+        returnKeyType={PasswordReturnKeyType || 'done'}
+        onSubmitEditing={onPasswordSubmitEditing}
+        inputText={inputPasswordText}
+        right={<EyeToggle shown={showPassword} onPress={() => setShowPassword(v => !v)} />}
+      />
+      {children}
     </View>
   );
 };

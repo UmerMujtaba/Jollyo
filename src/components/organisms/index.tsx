@@ -1,3 +1,5 @@
 import { InputFieldContainer } from "./inputFieldContainer";
 
-export {InputFieldContainer};
+export {
+  InputFieldContainer,
+};

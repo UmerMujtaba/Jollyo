@@ -1,7 +1,8 @@
+import { palette } from '../../../../theme';
 import React from 'react';
 import {FlatList, ImageBackground, View} from 'react-native';
 import Tts from 'react-native-tts';
-import {images} from '../../../../assets/images';
+
 import {shapesData} from '../../../../utils/shapesScreenData';
 import {styles} from './styles';
 import {useNavigation} from '@react-navigation/native';
@@ -11,7 +12,7 @@ import { AlphabetComponent, CustomAppBar } from '../../../../components/atoms';
 
 const ShapesScreen = () => {
   const navigation = useNavigation();
-  const renderItem = ({item}) => {
+  const renderItem = ({item, index}) => {
     console.log('🚀 ~ renderItem ~ item:', item);
     const {letter, image, soundFile} = item;
     const handleSpeakerPress = () => {
@@ -26,6 +27,8 @@ const ShapesScreen = () => {
 
     return (
       <AlphabetComponent
+        kind="shape"
+        index={index}
         letter={letter}
         URI={image}
         soundFile={''}
@@ -36,7 +39,7 @@ const ShapesScreen = () => {
     );
   };
   return (
-    <ImageBackground source={images.backgroundImage} style={styles.container}>
+    <View style={[styles.container, { backgroundColor: palette.page }]}>
       <View
         style={{
           marginTop: isTablet ? rhp(20) : rhp(10),
@@ -56,7 +59,7 @@ const ShapesScreen = () => {
         contentContainerStyle={styles.contentContainerStyle}
         showsVerticalScrollIndicator={false}
       />
-    </ImageBackground>
+    </View>
   );
 };
 

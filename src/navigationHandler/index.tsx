@@ -1,9 +1,8 @@
 
 // import { Auth } from "./authStack";
 // import { Bottom } from "./bottomStack";
-// import { HomeNavigator } from "./homeStack";
-// import { PronunciationNavigator } from "./pronounciationStack";
-
+// 
+// 
 
 // export default { Auth, Bottom, HomeNavigator, PronunciationNavigator }
 
@@ -18,7 +17,11 @@ import AnimalsExercise from '../screens/bottom/exerciseScreens/animalsExercise';
 import KidsGameExercise from '../screens/bottom/exerciseScreens/kidsGameExercise';
 import NumbersExercise from '../screens/bottom/exerciseScreens/numbersExercise';
 import ShapesExercise from '../screens/bottom/exerciseScreens/shapesExercise';
+import OddOneOut from '../screens/bottom/exerciseScreens/oddOneOut';
+import ListenFind from '../screens/bottom/exerciseScreens/listenFind';
+import MatchIt from '../screens/bottom/exerciseScreens/matchIt';
 import PremiumScreen from '../screens/bottom/premium';
+import ScreenTimeScreen from '../screens/bottom/screenTime';
 import UserGuide from '../screens/bottom/userGuide';
 import UnderProgressScreen from '../screens/underProgressScreen';
 import { Auth } from './authStack';
@@ -88,6 +91,26 @@ export const NavigationHandler = () => {
                 <NavigationStack.Screen
                     name={ScreenNames.kidsGameExerciseScreen}
                     component={KidsGameExercise}
+                    options={{ headerShown: false }}
+                />
+                <NavigationStack.Screen
+                    name={ScreenNames.oddOneOutScreen}
+                    component={OddOneOut}
+                    options={{ headerShown: false }}
+                />
+                <NavigationStack.Screen
+                    name={ScreenNames.listenFindScreen}
+                    component={ListenFind}
+                    options={{ headerShown: false }}
+                />
+                <NavigationStack.Screen
+                    name={ScreenNames.matchItScreen}
+                    component={MatchIt}
+                    options={{ headerShown: false }}
+                />
+                <NavigationStack.Screen
+                    name={ScreenNames.screenTimeScreen}
+                    component={ScreenTimeScreen}
                     options={{ headerShown: false }}
                 />
                 <NavigationStack.Screen

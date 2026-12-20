@@ -1,51 +1,33 @@
 import React, { useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { InterestsData } from '../../../utils/interestsData';
 import { InterestsTouchableComponent } from '../../atoms';
-import { styles } from './styles';
 
-export const InterestsSelection = ({onSelectionChange}) => {
-  const [selectedItems, setSelectedItems] = useState([]);
+// 2-column interest grid (design: Pick interests), 18px gaps.
+export const InterestsSelection = ({ onSelectionChange, header }) => {
+  const [selected, setSelected] = useState([]);
 
-  const handleItemPress = item => {
-    setSelectedItems(prevSelectedItems => {
-      const updatedSelectedItems = prevSelectedItems.includes(item)
-        ? prevSelectedItems.filter(i => i !== item)
-        : [...prevSelectedItems, item];
-
-      // Notify the parent about the updated selection
-      onSelectionChange(updatedSelectedItems);
-
-      return updatedSelectedItems;
-    });
+  const toggle = title => {
+    // Compute outside the state updater: telling the parent from inside it
+    // updated another component mid-render and made taps feel sticky.
+    const next = selected.includes(title) ? selected.filter(t => t !== title) : [...selected, title];
+    setSelected(next);
+    onSelectionChange && onSelectionChange(next);
   };
 
-  const logSelectedItems = () => {
-    console.log('Selected Items: ', selectedItems);
-  };
-
-  // Data with titles and image sources
   return (
-    <View style={styles.container}>
-      <FlatList
-        data={InterestsData}
-        numColumns={2}
-        keyExtractor={(item, index) => index.toString()}
-        renderItem={({item}) => (
+    <ScrollView contentContainerStyle={{ paddingTop: 6, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
+      {header}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 18, paddingHorizontal: 24 }}>
+        {InterestsData.map(item => (
           <InterestsTouchableComponent
+            key={item.title}
             title={item.title}
-            imageSource={item.imageSource}
-            onPress={() => {
-              handleItemPress(item.title);
-              logSelectedItems();
-            }}
-            isSelected={selectedItems.includes(item.title)}
+            onPress={() => toggle(item.title)}
+            isSelected={selected.includes(item.title)}
           />
-        )}
-        contentContainerStyle={styles.scrollContainer}
-      />
-    </View>
+        ))}
+      </View>
+    </ScrollView>
   );
 };
-
-

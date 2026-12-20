@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -7,19 +8,18 @@ import {
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Sound from 'react-native-nitro-sound';
-import { images } from '../../../assets/images';
-import {
-  colors,
-  rhp
-} from '../../../constants';
+
 import { useNetworkImageHandler } from '../../../hooks';
-import { styles } from './styles';
+
+import { WordCard } from '../../kz/WordCard';
+import { AnimalPic, hasAnimalPic } from '../../kz/LearnPictures';
 
 export const AnimalSoundComponent = ({
   letter,
   soundFile,
   URI,
   setPlayingSound,
+  playingSound,
   onPress,
 }) => {
   const {imageError, setImageError, isConnected} = useNetworkImageHandler();
@@ -69,36 +69,15 @@ export const AnimalSoundComponent = ({
     }
   };
 
-
   return (
-    <View
-      style={styles.container}
-      activeOpacity={0.7}
-      onPress={onPress || playPause}>
-      <TouchableOpacity
-        style={[
-          styles.container,
-          {
-            height: rhp(150),
-            backgroundColor: colors.BLUE.secondary,
-            borderTopColor: 'orange',
-            borderLeftColor: 'orange',
-            borderRightColor: 'orange',
-            borderBottomColor: 'white',
-            justifyContent: 'center',
-          },
-        ]}
-        activeOpacity={0.7}
-        onPress={onPress || playPause}>
-        <FastImage
-          defaultSource={images.defaultImg}
-          source={imageError || !isConnected ? images.defaultImg : {uri: URI}}
-          resizeMode={FastImage.resizeMode.cover}
-          style={styles.img}
-          onError={() => setImageError(true)}
-        />
-      </TouchableOpacity>
-    </View>
+    <WordCard
+      label={letter}
+      art={hasAnimalPic(letter) ? <AnimalPic name={letter} size={126} /> : undefined}
+      uri={imageError ? null : URI}
+      offline={!isConnected}
+      playing={playingSound === letter}
+      onPress={onPress || playPause}
+    />
   );
 };
 

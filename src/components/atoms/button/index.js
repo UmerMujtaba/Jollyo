@@ -1,38 +1,22 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
-import { styles } from './styles';
-import { useSound } from '../../../hooks';
-import { soundAssets } from '../../../constants';
+import { KZButton } from '../../kz';
 
-
-
-export const TouchableButton = ({
-  onPress,
-  title,
-  btnPropStyle,
-  btnInside,
-  btnTextProp,
-}) => {
-  const playSound = useSound(soundAssets.click);
-
-  const handlePress = () => {
-    playSound();
-
-    if (onPress) {
-      setTimeout(() => {
-        onPress();
-      }, 600);
-    }
-  };
-
+/**
+ * Legacy API kept so every existing screen picks up the new design automatically.
+ * btnPropStyle / btnInside sizes are still honoured for width; colours come from the theme.
+ * variant: 'primary' | 'sun' | 'mint' | 'oops' | 'purple' | 'ghost'
+ */
+export const TouchableButton = ({ onPress, title, btnPropStyle, btnInside, variant = 'primary', icon, loading, disabled }) => {
+  const width = (btnPropStyle && btnPropStyle.width) || (btnInside && btnInside.width);
   return (
-    <TouchableOpacity
-      onPress={handlePress}
-      style={[styles.btnStyle, btnPropStyle]}>
-      <View style={[styles.btnStyle, styles.insideBtnStyle, btnInside]}>
-        <Text style={[styles.btnText, btnTextProp]}>{title}</Text>
-      </View>
-    </TouchableOpacity>
+    <KZButton
+      title={title}
+      onPress={onPress}
+      variant={variant}
+      icon={icon}
+      loading={loading}
+      disabled={disabled}
+      style={[{ alignSelf: 'center', width: width || '90%' }]}
+    />
   );
 };
-

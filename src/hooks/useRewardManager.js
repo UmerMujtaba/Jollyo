@@ -1,54 +1,17 @@
-import {useDispatch} from 'react-redux';
-import {
-  addAnimalSticker,
-  addNumberSticker,
-  addQuizSticker,
-  addShapeSticker,
-} from '../redux/slices/rewardsSlice';
+import { useDispatch } from 'react-redux';
 import auth from '@react-native-firebase/auth';
+import { addSticker } from '../redux/slices/rewardsSlice';
 import { saveUserReward } from '../helper';
 
+// Shows the sticker at once (local), then backs it up to Firestore in the background.
 export const useRewardManager = () => {
   const dispatch = useDispatch();
-
-  const awardRewardToUser = async (rewardType, rewardDataArray) => {
-    const currentUser = auth().currentUser;
-
-    if (currentUser) {
-      const userId = currentUser.uid;
-      
-
-      for (const rewardData of rewardDataArray) {
-        try {
-          await saveUserReward(userId, rewardType, rewardData);
-          console.log(`Reward ${rewardData.name} saved to Firestore!`);
-
-          switch (rewardType) {
-            case 'animalsReward':
-              dispatch(addAnimalSticker(rewardData));
-              break;
-            case 'numbersReward':
-              dispatch(addNumberSticker(rewardData));
-              break;
-            case 'shapesReward':
-              dispatch(addShapeSticker(rewardData));
-              break;
-            case 'quizzesReward':
-              dispatch(addQuizSticker(rewardData));
-              break;
-            default:
-              console.error('Invalid reward type');
-              return;
-          }
-        } catch (error) {
-          console.error('Error saving reward:', error);
-        }
-      }
-    } else {
-      console.error('No user is currently authenticated');
-    }
+  const awardRewardToUser = (rewardType, rewardDataArray) => {
+    const uid = auth().currentUser?.uid;
+    (rewardDataArray || []).forEach(sticker => {
+      dispatch(addSticker({ type: rewardType, sticker }));
+      if (uid) saveUserReward(uid, rewardType, sticker).catch(() => {});
+    });
   };
-
-  return {awardRewardToUser};
+  return { awardRewardToUser };
 };
-

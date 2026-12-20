@@ -1,48 +1,32 @@
 import { useNavigation } from '@react-navigation/native';
 import React from 'react';
-import { View } from 'react-native';
-import { FlatList } from 'react-native-gesture-handler';
+import { ScrollView, View } from 'react-native';
 import useSound from '../../../hooks/buttonClickHook';
-import { styles } from './styles';
 import { soundAssets } from '../../../constants';
-
 import { PronunciationsDataList } from '../../../utils/soundsListData';
 import { SoundItemComponent } from '../../atoms';
+import { TAB_BAR_SPACE } from '../../kz';
 
-
+// 2-column category grid; Poems & Songs is a full-width row at the end.
 export const SoundItemListContainer = () => {
   const navigation = useNavigation();
   const playSound = useSound(soundAssets.click);
-
   const handlePress = screenName => {
-    if (playSound) {
-      playSound();
-    }
-
-    setTimeout(() => {
-      console.log('Navigating to:', screenName);
-      navigation.navigate(screenName);
-    }, 600);
+    if (playSound) playSound();
+    navigation.navigate(screenName);
   };
   return (
-    <View style={styles.container}>
-      <FlatList
-        data={PronunciationsDataList}
-        scrollEnabled={true}
-        showsVerticalScrollIndicator={false}
-        renderItem={({item}) => (
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 14, paddingHorizontal: 24, paddingBottom: TAB_BAR_SPACE + 24 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+        {PronunciationsDataList.map(item => (
           <SoundItemComponent
+            key={item.title}
             title={item.title}
+            wide={item.title === 'Poems'}
             onPress={() => handlePress(item.screenName)}
-            imageSource={item.imageUri}
           />
-        )}
-        numColumns={2}
-        keyExtractor={(item, index) => index.toString()}
-        columnWrapperStyle={styles.columnWrapperStyle}
-        contentContainerStyle={styles.contentContainerStyle}
-      />
-    </View>
+        ))}
+      </View>
+    </ScrollView>
   );
 };
-

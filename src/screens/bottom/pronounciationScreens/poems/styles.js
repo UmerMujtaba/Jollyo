@@ -1,3 +1,4 @@
+import { palette } from '../../../../theme';
 import { StyleSheet } from 'react-native';
 import {
   hp,
@@ -8,7 +9,6 @@ import {
   wp,
 } from '../../../../constants/dimensions';
 import fonts from '../../../../constants/fonts';
-import { colors } from '../../../../constants/colors';
 
 export const styles = StyleSheet.create({
   container: {
@@ -39,10 +39,10 @@ export const styles = StyleSheet.create({
     marginTop: rhp(20),
   },
   headerText: {
-    fontFamily: fonts.SF_PRO_TEXT.Fredoka.Bold,
-    color: colors.ORANGE.darkOrange,
+    fontFamily: 'Baloo2-Bold',
+    color: palette.skyStrong,
     fontSize: wp(5),
-    letterSpacing: 2,
+    letterSpacing: 0,
   },
   roundedContainer: {
     marginTop: rhp(20),
@@ -50,7 +50,7 @@ export const styles = StyleSheet.create({
     width: wp(90),
     borderWidth: 0.5,
     borderRadius: 30,
-    borderColor: colors.ORANGE.darkOrange,
+    borderColor: palette.sunEdge,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: rwp(10),
@@ -69,7 +69,9 @@ export const styles = StyleSheet.create({
     width: wp(90),
     // borderWidth: 1,
     borderRadius: 30,
-    backgroundColor: colors.ORANGE.darkOrangeWithOpacity,
+    backgroundColor: palette.card,
+    borderWidth: 1.5,
+    borderColor: palette.line,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: rwp(10),
@@ -81,15 +83,15 @@ export const styles = StyleSheet.create({
   },
   textInput: {
     flex: 1,
-    fontFamily: fonts.SF_PRO_TEXT.Fredoka.Regular,
-    color: colors.ORANGE.darkOrange,
+    fontFamily: 'Nunito-SemiBold',
+    color: palette.skyStrong,
     fontSize: wp(4),
 
-    letterSpacing: 2,
+    letterSpacing: 0,
     paddingHorizontal: rwp(5),
   },
   absoluteView: {
-    backgroundColor: 'red',
+    backgroundColor: palette.purple,
     alignItems: 'center',
     height: rhp(60),
     width: rhp(60),
@@ -102,10 +104,10 @@ export const styles = StyleSheet.create({
     // transform: [{translateX: '-50%'}, {translateY: '-50%'}],
   },
   nameTitle: {
-    fontFamily: fonts.SF_PRO_TEXT.Fredoka.Medium,
-    color: colors.WHITE.white,
+    fontFamily: 'Nunito-ExtraBold',
+    color: palette.ink,
     fontSize: rfs(20),
-    letterSpacing: 2,
+    letterSpacing: 0,
     paddingHorizontal: rwp(20),
   },
   animatedContainer: {

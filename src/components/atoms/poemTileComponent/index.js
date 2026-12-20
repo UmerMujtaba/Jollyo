@@ -1,46 +1,39 @@
-import React, { useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import React from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { images } from '../../../assets/images';
-import {
-  colors
-} from '../../../constants';
 import { useNetworkImageHandler } from '../../../hooks';
-import { styles } from './styles';
-export const PoemTileComponent = ({imageSource, name, duration, onPress}) => {
-  const [isFavorited, setIsFavorited] = useState(false);
+import { Icon, Label, SongPic, Title, hasSongPic } from '../../kz';
+import { palette, radius, shadow, space } from '../../../theme';
 
-  const handleFavoritePress = () => {
-    setIsFavorited(prevState => !prevState);
-  };
-  const {imageError, setImageError, isConnected} = useNetworkImageHandler();
+// Poem row: thumbnail, title + duration, big round play button.
+export const PoemTileComponent = ({ imageSource, name, duration, onPress }) => {
+  const { imageError, setImageError, isConnected } = useNetworkImageHandler();
   return (
-    <View style={styles.container}>
-      <TouchableOpacity
-        style={styles.innerCOntainer}
-        onPress={onPress}
-        activeOpacity={0.5}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Play ${name}`}
+      style={({ pressed }) => [styles.row, pressed && { transform: [{ scale: 0.98 }] }]}>
+      {hasSongPic(name) ? (
+        <View style={styles.thumb}><SongPic name={name} size={68} /></View>
+      ) : (
         <FastImage
           defaultSource={images.defaultImg}
-          source={
-            imageError || !isConnected ? images.defaultImg : {uri: imageSource}
-          }
-          style={styles.imgStyle}
+          source={imageError || !isConnected ? images.defaultImg : { uri: imageSource }}
+          style={styles.thumb}
           resizeMode={FastImage.resizeMode.cover}
           onError={() => setImageError(true)}
         />
-        <View style={styles.detailContainer}>
-          <Text style={styles.poemName}>{name}</Text>
-          <Text style={styles.poemDuration}>{duration}</Text>
-        </View>
-        <MaterialIcons
-          name={isFavorited ? 'favorite' : 'favorite-border'}
-          color={isFavorited ? colors.RED.red : colors.GREY.darkGrey}
-          style={styles.iconStyle2}
-          onPress={handleFavoritePress}
-        />
-      </TouchableOpacity>
-    </View>
+      )}
+      <View style={styles.text}>
+        <Title numberOfLines={2} style={{ fontSize: 18, lineHeight: 23 }}>{name}</Title>
+        {duration ? <Label style={{ color: palette.inkMuted }}>{duration}</Label> : null}
+      </View>
+      <View style={styles.play}><Icon name="play" size={24} /></View>
+    </Pressable>
   );
 };
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, marginHorizontal: space.xl, marginBottom: space.md, backgroundColor: palette.card, borderRadius: radius.lg, borderWidth: 1, borderColor: palette.lineSoft, ...shadow.soft },
+  thumb: { width: 68, height: 68, borderRadius: 20, overflow: 'hidden', backgroundColor: palette.purpleSoft },
+  text: { flex: 1 },
+  play: { width: 56, height: 56, borderRadius: 28, backgroundColor: palette.purpleSoft, alignItems: 'center', justifyContent: 'center' },
+});

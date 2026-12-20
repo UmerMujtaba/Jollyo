@@ -1,0 +1,33 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "src/assets/fonts/Baloo2-Bold.ttf",
+      "sha1": "d3dc1b506b01f73d572359dda2120c8f30172fed"
+    },
+    {
+      "path": "src/assets/fonts/Baloo2-ExtraBold.ttf",
+      "sha1": "7a92d49d2ce180a69b8849221e6636c8e8076293"
+    },
+    {
+      "path": "src/assets/fonts/Baloo2-SemiBold.ttf",
+      "sha1": "5d28a47e4dc4bdb15590a2a7bdc1e69f5a533562"
+    },
+    {
+      "path": "src/assets/fonts/Nunito-Black.ttf",
+      "sha1": "96e3b1c7dd7569546ba0597633e1635eb142acdd"
+    },
+    {
+      "path": "src/assets/fonts/Nunito-Bold.ttf",
+      "sha1": "62241a8d1a30ddb01b5e09444ec737b1b94b6b9d"
+    },
+    {
+      "path": "src/assets/fonts/Nunito-ExtraBold.ttf",
+      "sha1": "fd857aa609a66766bbd9c631dd7976707e86921d"
+    },
+    {
+      "path": "src/assets/fonts/Nunito-SemiBold.ttf",
+      "sha1": "88f4ac8362500ec4457d90af9ecad45d4026038f"
+    }
+  ]
+}

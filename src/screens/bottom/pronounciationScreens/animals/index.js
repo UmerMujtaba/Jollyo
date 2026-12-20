@@ -1,3 +1,4 @@
+import { palette } from '../../../../theme';
 import React, {useEffect, useState} from 'react';
 import {
   FlatList,
@@ -8,7 +9,7 @@ import {
 } from 'react-native';
 import Tts from 'react-native-tts';
 import Sound from 'react-native-nitro-sound';
-import {images} from '../../../../assets/images';
+
 import {isTablet, rhp} from '../../../../constants/dimensions';
 import {useLoaderProvider} from '../../../../contextAPI';
 import {AnimalsData} from '../../../../utils/animalsData';
@@ -23,7 +24,6 @@ const AnimalsScreen = () => {
   const navigation = useNavigation();
 
   useEffect(() => {
-    setLoader(true);
     const timer = setTimeout(() => setLoader(false), 1000);
     return () => {
       clearTimeout(timer);
@@ -57,23 +57,14 @@ const AnimalsScreen = () => {
           URI={image}
           soundFile={soundFile}
           setPlayingSound={setPlayingSound}
+          playingSound={playingSound}
         />
-        <View style={{alignSelf: 'center', marginTop: rhp(10)}}>
-          <View style={styles.btnContainer} activeOpacity={0.7}>
-            <TouchableOpacity
-              style={[styles.btnContainer, styles.btnContainerInside]}
-              activeOpacity={0.7}
-              onPress={handleSpeakerPress}>
-              <Text style={styles.animalName}>{letter}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
       </View>
     );
   };
 
   return (
-    <ImageBackground source={images.backgroundImage} style={styles.container}>
+    <View style={[styles.container, { backgroundColor: palette.page }]}>
       <View
         style={{
           marginTop: isTablet ? rhp(20) : rhp(10),
@@ -93,7 +84,7 @@ const AnimalsScreen = () => {
         contentContainerStyle={styles.contentContainerStyle}
         showsVerticalScrollIndicator={false}
       />
-    </ImageBackground>
+    </View>
   );
 };
 

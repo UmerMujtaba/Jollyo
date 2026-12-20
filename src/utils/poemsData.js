@@ -23,7 +23,7 @@ export const poemsDataList = [
   },
   {
     id: '3',
-    name: 'Old Mcdonald',
+    name: 'Old MacDonald',
     duration: '05:38',
     image:
       'https://res.cloudinary.com/dtpvy8gil/image/upload/v1736513008/poemImagesThumbnail/zvnipvjjcrwbdpwujrav.jpg',

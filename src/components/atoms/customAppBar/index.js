@@ -1,141 +1,47 @@
+import { Avatar } from '../../kz/Avatar';
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSelector } from 'react-redux';
-import { images } from '../../../assets/images';
-import { colors, rhp, soundAssets } from '../../../constants';
-import { ProfileRoundedAvatar } from '../ProfileRoundedAvatar';
-import { styles } from './styles';
+
+import { soundAssets } from '../../../constants';
 import { useSound } from '../../../hooks';
+import { IconButton, Title } from '../../kz';
+import { palette, space } from '../../../theme';
 
+/**
+ * Screen header in the new design: round back button, big friendly title,
+ * optional speaker / help button on the right. Same props as before.
+ */
 export const CustomAppBar = ({
-  title,
-  back,
-  questionMark,
-  onQuestionPress,
-  onSpeakerPress,
-  speaker,
-  onBackPress,
-  notification,
-  onNotificationPress,
-  notificationDisabled,
-  cont,
-  textProp,
+  title, back, questionMark, onQuestionPress, onSpeakerPress, speaker, onBackPress,
+  notification, cont, textProp, right: rightSlot,
 }) => {
-  // const navigation = useNavigation();
-  const { username, imagePath } = useSelector(state => state.userReducer);
-  // console.log(
-  //   `🚀 ~ GamesScreen ~ username: ${username}, imagePath: ${imagePath}`,
-  // );
+  const { avatar, gender } = useSelector(state => state.userReducer);
   const playSound = useSound(soundAssets.click);
-
-  const handleBackPress = () => {
-    if (onBackPress) {
-      onBackPress();
-    }
+  const right = () => {
+    if (playSound) playSound();
+    if (speaker) onSpeakerPress && onSpeakerPress();
+    else onQuestionPress && onQuestionPress();
   };
-
-  const handleQuestionPress = () => {
-    if (playSound) {
-      playSound();
-    }
-    if (onQuestionPress) {
-      onQuestionPress();
-    }
-  };
-
-  const handleSpeakerPress = () => {
-    // if (playSound) {
-    //   playSound(); // Play the sound
-    // }
-    if (onSpeakerPress) {
-      onSpeakerPress();
-    }
-  };
-
-  const handleNotificationPress = () => {
-    if (playSound) {
-      playSound();
-    }
-    if (onNotificationPress) {
-      onNotificationPress();
-    }
-  };
-
+  // Design top bar: round back button, title on the left, optional pill/button on the right.
   return (
     <View style={[styles.container, cont]}>
-      <View style={{ width: '20%' }}>
-        {back && (
-          <View style={styles.btnStyle}>
-            <TouchableOpacity
-              style={[styles.btnStyle, styles.insideBtnStyle]}
-              onPress={handleBackPress}
-            >
-              <FastImage
-                source={images.icons.backIcon}
-                style={styles.backIconStyle}
-                resizeMode={FastImage.resizeMode.contain}
-              />
-            </TouchableOpacity>
-          </View>
-        )}
+      {back ? <IconButton icon="back" round onPress={onBackPress} accessibilityLabel="Go back" /> : null}
+      <View style={styles.center}>
+        {title ? <Title style={[styles.title, textProp]} numberOfLines={1} accessibilityRole="header">{title}</Title> : null}
+        {notification ? <Avatar avatar={avatar} gender={gender} size={72} /> : null}
       </View>
-
-      <View style={styles.textWrapper}>
-        <Text style={[styles.textHeading, textProp]}>{title}</Text>
-        {notification && (
-          <View style={{ marginTop: rhp(10) }}>
-            <ProfileRoundedAvatar
-              imageSource={imagePath}
-              mainContainer={{ backgroundColor: colors.PINK.darkPink }}
-              innerContainer={{ backgroundColor: colors.PINK.lightPink }}
-              // isSelected={selectedAvatar === 'girl'}
-            />
-          </View>
-        )}
-      </View>
-
-      <View style={{ width: '20%' }}>
-        {questionMark && (
-          <TouchableOpacity
-            style={styles.questionBtnStyle}
-            onPress={speaker ? handleSpeakerPress : handleQuestionPress}
-          >
-            <View
-              style={[styles.questionBtnStyle, styles.insideQuestionBtnStyle]}
-            >
-              <FastImage
-                source={
-                  speaker ? images.icons.loudSpeaker : images.icons.questionIcon
-                }
-                // source={images.icons.questionIcon}
-                style={styles.backIconStyle}
-                resizeMode={FastImage.resizeMode.contain}
-              />
-            </View>
-          </TouchableOpacity>
-        )}
-        {notification && (
-          <TouchableOpacity
-            style={[
-              styles.questionBtnStyle,
-              notificationDisabled && { opacity: 0.5 },
-            ]}
-            onPress={handleNotificationPress}
-            disabled={notificationDisabled}
-          >
-            <View
-              style={[styles.questionBtnStyle, styles.insideQuestionBtnStyle]}
-            >
-              <FastImage
-                source={images.icons.notificationsIcon}
-                style={styles.backIconStyle}
-                resizeMode={FastImage.resizeMode.contain}
-              />
-            </View>
-          </TouchableOpacity>
-        )}
-      </View>
+      {rightSlot || null}
+      {questionMark ? (
+        <IconButton icon="speaker" tint={speaker ? palette.sunSoft : undefined} onPress={right} accessibilityLabel={speaker ? 'Hear it' : 'Help'} />
+      ) : null}
     </View>
   );
 };
+const styles = StyleSheet.create({
+  container: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, paddingVertical: space.sm },
+  center: { flex: 1, alignItems: 'flex-start' },
+  title: { fontSize: 20, lineHeight: 26 },
+  avatar: { width: 72, height: 72, borderRadius: 36, borderWidth: 3, borderColor: palette.white, backgroundColor: palette.mintSoft },
+});

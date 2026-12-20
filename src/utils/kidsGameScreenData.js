@@ -9,7 +9,7 @@ export const GameExerciseData = [
   {name: 'Honey', image: images.letterH.honey},
   {name: 'Ice Cream', image: images.letterI.iceCream},
   {name: 'Jet', image: images.letterJ.jet},
-  {name: 'Kites', image: images.letterK.kite},
+  {name: 'Kite', image: images.letterK.kite},
   {name: 'Lamp', image: images.letterL.lamp},
   {name: 'Log', image: images.letterL.log},
   {name: 'Mug', image: images.letterM.mug},

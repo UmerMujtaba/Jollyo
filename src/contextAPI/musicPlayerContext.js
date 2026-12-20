@@ -23,6 +23,10 @@ export const MusicPlayerProvider = ({children}) => {
 
   const loadSound = async url => {
     try {
+      // One song and one listener at a time.
+      try { await Sound.stopPlayer(); } catch (e) {}
+      try { Sound.removePlayBackListener(); } catch (e) {}
+      setCurrentTime(0); setProgress(0); setDuration(0);
       await Sound.startPlayer(url);
       setIsPlaying(true);
       
@@ -32,7 +36,7 @@ export const MusicPlayerProvider = ({children}) => {
         
         setCurrentTime(currentSecs);
         setDuration(durationSecs);
-        setProgress(e.currentPosition / e.duration);
+        setProgress(e.duration ? e.currentPosition / e.duration : 0);
         
         if (e.currentPosition >= e.duration - 100) { // Some tolerance
           setIsPlaying(false);
@@ -45,9 +49,9 @@ export const MusicPlayerProvider = ({children}) => {
   };
 
   const stopSound = async () => {
-    await Sound.stopPlayer();
+    try { Sound.removePlayBackListener(); } catch (e) {}
+    try { await Sound.stopPlayer(); } catch (e) {}
     setIsPlaying(false);
-    Sound.removePlayBackListener();
   };
 
   const togglePlayPause = async () => {

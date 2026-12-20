@@ -2,23 +2,19 @@ import {combineReducers, configureStore} from '@reduxjs/toolkit';
 import {persistStore, persistReducer} from 'redux-persist';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import alphabetsExerciseReducer from './slices/alphabetsExerciseSlice';
-import numbersExerciseReducer from './slices/numbersExerciseSlice';
-import shapesExerciseReducer from './slices/shapesExerciseSlice';
-import animalExerciseReducer from './slices/animalExerciseSlice';
-import gamesExerciseReducer from './slices/gameExerciseSlice';
 import rewardsReducer from './slices/rewardsSlice';
 import userReducer from './slices/userDataSlice';
 import timerReducer from './slices/timerSlice';
+import premiumReducer from './slices/premiumSlice';
+import gameProgressReducer from './slices/gameProgressSlice';
 
 const reducers = combineReducers({
   alphabetsExerciseReducer,
-  numbersExerciseReducer,
-  shapesExerciseReducer,
-  animalExerciseReducer,
-  gamesExerciseReducer,
   rewardsReducer,
   userReducer,
   timerReducer,
+  premiumReducer,
+  gameProgressReducer,
 });
 
 const persistConfig = {

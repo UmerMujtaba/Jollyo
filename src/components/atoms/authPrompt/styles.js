@@ -1,32 +1,24 @@
+import { palette } from '../../../theme';
 import { StyleSheet } from 'react-native';
-import {
-  colors,
-  fonts,
-  hp,
-  isTablet,
-  rfs,
-  rhp
-} from '../../../constants';
 
 export const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom:hp(3)
+    marginBottom: 0
 
   },
   mainText: {
-    color: colors.ORANGE.darkOrange,
-    fontSize: rfs(3.8),
-    fontFamily: fonts.SF_PRO_TEXT.Fredoka.Regular,
-    letterSpacing: 1,
+    color: palette.inkMuted,
+    fontSize: 16,
+    fontFamily: 'Nunito-SemiBold',
+    letterSpacing: 0,
   },
   btnText: {
-    color: colors.ORANGE.darkOrange,
-    fontSize: rfs(4),
-    fontFamily: fonts.SF_PRO_TEXT.Fredoka.Bold,
-    letterSpacing: 1,
-    fontWeight: 'bold',
+    color: palette.skyStrong,
+    fontSize: 16,
+    fontFamily: 'Nunito-ExtraBold',
+    letterSpacing: 0,
   },
 });

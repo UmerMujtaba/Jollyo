@@ -1,15 +1,14 @@
-import {images} from '../assets/images';
-
+// Shapes quiz: drawn in code (components/kz/ShapeArt), so no downloads are needed.
+// Each shape appears once so every shape is equally likely to be asked.
 export const shapesExerciseData = [
-  {name: 'circle', image: images.shapes.circular},
-  {name: 'square', image: images.shapes.square},
-  {name: 'rectangle', image: images.shapes.rectangle},
-  {name: 'triangle', image: images.shapes.triangle},
-  {name: 'hexagon', image: images.shapes.hexagon},
-  {name: 'pentagon', image: images.shapes.pentagon},
-  {name: 'kite', image: images.shapes.kite},
-  {name: 'kite', image: images.shapes.kite},
-  {name: 'kite', image: images.shapes.kite},
-  {name: 'kite', image: images.shapes.kite},
-  {name: 'kite', image: images.shapes.kite},
+  { name: 'circle' },
+  { name: 'square' },
+  { name: 'rectangle' },
+  { name: 'triangle' },
+  { name: 'oval' },
+  { name: 'star' },
+  { name: 'heart' },
+  { name: 'diamond' },
+  { name: 'pentagon' },
+  { name: 'hexagon' },
 ];
