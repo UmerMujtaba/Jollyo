@@ -66,9 +66,11 @@ OBJ = {
     'Orange': obj(rg('o', '#FFC48A', '#FF9A3C', '#E8701A'),
         '<circle cx="50" cy="56" r="33" fill="url(#o)"/>' + ''.join(f'<circle cx="{x}" cy="{y}" r="1.2" fill="#E8701A" opacity=".6"/>' for x, y in ((30, 60), (66, 44), (70, 66), (40, 78), (58, 80), (36, 42)))
         + '<path d="M50 24 L50 18" stroke="#8C5C35" stroke-width="3" stroke-linecap="round"/>' + LEAF(50, 20, -25, 1) + shine(38, 40, 8, 5, -35, .6) + face(50, 60)),
-    'Mango': obj(rg('mg', '#FFE680', '#FFB347', '#F07A3A', '30%', '30%', '85%'),
-        '<path d="M30 30 C50 12 86 28 82 58 C78 84 50 92 32 80 C16 68 16 42 30 30Z" fill="url(#mg)"/>'
-        '<path d="M40 24 C40 18 44 14 50 14" stroke="#8C5C35" stroke-width="3.5" fill="none" stroke-linecap="round"/>' + LEAF(48, 16, -15, 1.1) + shine(36, 40, 8, 5, -40, .6) + face(52, 58)),
+    'Mango': obj('<linearGradient id="mg" x1="0.1" y1="0.05" x2="0.85" y2="0.95"><stop offset="0" stop-color="#8FD14F"/><stop offset=".35" stop-color="#FFD84D"/><stop offset=".75" stop-color="#FF9A3C"/><stop offset="1" stop-color="#F0574A"/></linearGradient>',
+        # Long, tilted kidney shape with a pointed tip: clearly a mango, not a round orange.
+        '<g transform="rotate(-28 50 54)"><path d="M50 14 C70 14 80 34 80 54 C80 76 68 92 50 92 C38 92 30 84 30 74 C30 64 38 60 38 50 C38 40 30 34 32 26 C34 18 42 14 50 14Z" fill="url(#mg)"/>'
+        '<path d="M44 22 C52 20 60 24 64 32" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/></g>'
+        '<path d="M38 18 C38 13 42 10 47 9" stroke="#8C5C35" stroke-width="3.5" fill="none" stroke-linecap="round"/>' + LEAF(46, 12, -5, 1.0) + face(56, 60)),
     'Pencil': obj(lg('p', '#FFE680', '#F5B726', '1', '0'),
         '<g transform="rotate(-35 50 50)"><rect x="40" y="12" width="20" height="60" fill="url(#p)"/><path d="M47 12 V72 M53 12 V72" stroke="#E0A91C" stroke-width="1.5"/><rect x="40" y="2" width="20" height="10" rx="4" fill="#FF9AC6"/><rect x="40" y="10" width="20" height="6" fill="#C9CEDA"/>'
         '<path d="M40 72 L50 94 L60 72Z" fill="#F7D2A0"/><path d="M46 86 L50 94 L54 86Z" fill="#2E2A4F"/></g>' + face(46, 50, .75, False)),

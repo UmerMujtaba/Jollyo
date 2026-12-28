@@ -2,22 +2,30 @@ import { SketchCanvas } from '@sourcetoad/react-native-sketch-canvas';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Pattern, Rect } from 'react-native-svg';
 import { H1, Icon, Kiddu, KZButton, Label, Title, tabBarBottom } from '../../../components/kz';
 import { palette } from '../../../theme';
 
 // Drawing (design: Drawing canvas): dotted paper, floating tool tray with
-// 6 chunky crayons, 3 brush sizes, eraser / undo / clear; Save top-right.
+// 14 chunky crayons (scrolling row), 3 brush sizes, eraser / undo / clear; Save top-right.
 const COLORS = [
   { name: 'Red', c: '#FF4D4F', edge: '#D93639' },
+  { name: 'Orange', c: '#FF9A3C', edge: '#E07A1F' },
   { name: 'Yellow', c: '#FFD84D', edge: '#E9B92A' },
+  { name: 'Lime', c: '#A6E05A', edge: '#7DBB33' },
   { name: 'Green', c: '#3FC17E', edge: '#2A9C61' },
+  { name: 'Teal', c: '#2EC4C4', edge: '#1F9C9C' },
+  { name: 'Sky blue', c: '#7CC0FF', edge: '#4DA6FF' },
   { name: 'Blue', c: '#3D8BFF', edge: '#236CD9' },
   { name: 'Purple', c: '#9B6BFF', edge: '#7C4EE0' },
+  { name: 'Pink', c: '#FF7EB6', edge: '#E35B96' },
+  { name: 'Peach', c: '#F7C9A0', edge: '#E0A878' },
   { name: 'Brown', c: '#B07A4F', edge: '#8C5C35' },
-];
+  { name: 'Grey', c: '#9AA3B5', edge: '#77819A' },
+  { name: 'Black', c: '#2E2A4F', edge: '#1B1833' },
+]
 const SIZES = [8, 14, 22];
 const ERASER = '#00000000';
 const COUNT_KEY = 'kz.drawings.saved';
@@ -45,7 +53,7 @@ const CanvasScreen = () => {
   }, [canvasKey]);
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const [color, setColor] = useState(COLORS[3].c);
+  const [color, setColor] = useState(COLORS.find(k => k.name === 'Blue').c);
   const [size, setSize] = useState(14);
   const [erasing, setErasing] = useState(false);
   const [hasDrawn, setHasDrawn] = useState(false);
@@ -126,7 +134,8 @@ const CanvasScreen = () => {
       ) : null}
 
       <View style={[styles.tray, { bottom: tabBarBottom(insets.bottom) + 84 + 12 }]}>
-        <View style={styles.row} accessibilityRole="radiogroup">
+        {/* 14 crayons in a row that scrolls sideways inside the tray */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.crayonScroll} contentContainerStyle={styles.crayonRow} accessibilityRole="radiogroup">
           {COLORS.map(k => {
             const on = !erasing && color === k.c;
             return (
@@ -136,7 +145,7 @@ const CanvasScreen = () => {
               </Pressable>
             );
           })}
-        </View>
+        </ScrollView>
         <View style={styles.divider} />
         <View style={styles.row}>
           <View style={[styles.row, { gap: 8 }]}>
@@ -176,11 +185,13 @@ const styles = StyleSheet.create({
   empty: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: 12 },
   emptyIcon: { width: 84, height: 84, borderRadius: 28, backgroundColor: palette.coralSoft, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-6deg' }] },
   toast: { position: 'absolute', alignSelf: 'center', zIndex: 5, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: palette.card, borderRadius: 24, paddingVertical: 8, paddingLeft: 8, paddingRight: 18, borderWidth: 1, borderColor: '#EFE6D8', ...lift },
-  tray: { position: 'absolute', left: 16, right: 16, backgroundColor: '#fff', borderRadius: 32, borderWidth: 2, borderColor: '#F1E7D8', paddingVertical: 14, paddingHorizontal: 16, gap: 12, ...lift },
+  tray: { position: 'absolute', left: 16, right: 16, backgroundColor: '#fff', borderRadius: 32, borderWidth: 2, borderColor: '#F1E7D8', paddingVertical: 14, paddingHorizontal: 16, gap: 12, overflow: 'hidden', ...lift },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   crayonRing: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   crayonRingOn: { borderWidth: 3, borderColor: palette.ink, transform: [{ translateY: -6 }] },
   crayon: { width: 44, height: 44, borderRadius: 22, borderBottomWidth: 5 },
+  crayonScroll: { marginHorizontal: -16 },
+  crayonRow: { gap: 10, paddingHorizontal: 12, alignItems: 'center' },
   divider: { height: 2, backgroundColor: palette.sunken },
   size: { width: 44, height: 44, borderRadius: 14, borderWidth: 2, borderColor: palette.line, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   sizeOn: { borderColor: palette.sky, backgroundColor: palette.skySoft },

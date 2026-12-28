@@ -87,4 +87,4 @@ android/app/build/
 android/app/debug/
 android/app/release/
 *.apk
-*.aab
+*.aabtesters.csv

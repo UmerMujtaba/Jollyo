@@ -17,7 +17,7 @@ export const ADS_ENABLED = Platform.select({ android: true, ios: false, default:
 
 // Replace with your real ad unit IDs from the AdMob console before release.
 const PROD_BANNER = Platform.select({
-  android: 'ca-app-pub-XXXXXXXXXXXXXXXX/ANDROID_BANNER_ID',
+  android: 'ca-app-pub-3102383147900860/7315867591',
   ios: 'ca-app-pub-XXXXXXXXXXXXXXXX/IOS_BANNER_ID',
 });
 export const BANNER_UNIT_ID = __DEV__ ? TestIds.ADAPTIVE_BANNER : PROD_BANNER;

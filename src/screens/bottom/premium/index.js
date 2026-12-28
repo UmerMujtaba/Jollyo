@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   pad: { paddingHorizontal: space.xl },
   hero: { backgroundColor: palette.purple, borderBottomLeftRadius: 48, borderBottomRightRadius: 48, paddingHorizontal: space.xl, paddingBottom: space.xl, overflow: 'hidden' },
-  heroRow: { flexDirection: 'row', alignItems: 'center' },
+  heroRow: { flexDirection: 'row', alignItems: 'center', marginTop: 20 },
   crown: { width: 56, height: 56, borderRadius: 28, backgroundColor: palette.sun, alignItems: 'center', justifyContent: 'center' },
   loading: { alignItems: 'center', gap: space.md, padding: space.xxl },
   plan: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18, borderRadius: radius.lg, borderWidth: 1, borderColor: palette.lineSoft, backgroundColor: palette.card },

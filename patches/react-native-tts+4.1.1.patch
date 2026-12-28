@@ -1,0 +1,60 @@
+diff --git a/node_modules/react-native-tts/android/build.gradle b/node_modules/react-native-tts/android/build.gradle
+index dbbe046..9d70cdf 100644
+--- a/node_modules/react-native-tts/android/build.gradle
++++ b/node_modules/react-native-tts/android/build.gradle
+@@ -4,7 +4,7 @@ def safeExtGet(prop, fallback) {
+ 
+ buildscript {
+     repositories {
+-        jcenter()
++        mavenCentral()
+     }
+ 
+     dependencies {
+diff --git a/node_modules/react-native-tts/android/src/main/java/net/no_mad/tts/TextToSpeechModule.java b/node_modules/react-native-tts/android/src/main/java/net/no_mad/tts/TextToSpeechModule.java
+index 8c1bbc5..0385f82 100644
+--- a/node_modules/react-native-tts/android/src/main/java/net/no_mad/tts/TextToSpeechModule.java
++++ b/node_modules/react-native-tts/android/src/main/java/net/no_mad/tts/TextToSpeechModule.java
+@@ -229,10 +229,41 @@ public class TextToSpeechModule extends ReactContextBaseJavaModule {
+         if(speakResult == TextToSpeech.SUCCESS) {
+             promise.resolve(utteranceId);
+         } else {
+-            resolvePromiseWithStatusCode(speakResult, promise);
++            // Kiddu Island patch: the engine connection can be lost (a JS reload shuts it down, or the
++            // engine restarts). Reconnect once and retry instead of failing silently.
++            final String u = utterance;
++            final String id = utteranceId;
++            final ReadableMap p = params;
++            reconnect(new Runnable() {
++                @Override
++                public void run() {
++                    int r = speak(u, id, p);
++                    if (r == TextToSpeech.SUCCESS) promise.resolve(id);
++                    else resolvePromiseWithStatusCode(r, promise);
++                }
++            });
+         }
+     }
+ 
++    private void reconnect(final Runnable then) {
++        ready = null;
++        try { if (tts != null) tts.shutdown(); } catch (Exception e) { }
++        tts = new TextToSpeech(getReactApplicationContext(), new TextToSpeech.OnInitListener() {
++            @Override
++            public void onInit(int status) {
++                synchronized(initStatusPromises) {
++                    ready = (status == TextToSpeech.SUCCESS) ? Boolean.TRUE : Boolean.FALSE;
++                    for(Promise p: initStatusPromises) {
++                        resolveReadyPromise(p);
++                    }
++                    initStatusPromises.clear();
++                }
++                if (ready == Boolean.TRUE && then != null) then.run();
++            }
++        });
++        setUtteranceProgress();
++    }
++
+     @ReactMethod
+     public void setDefaultLanguage(String language, Promise promise) {
+         if(notReady(promise)) return;

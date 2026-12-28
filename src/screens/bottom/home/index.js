@@ -1,6 +1,7 @@
 import { Avatar } from '../../../components/kz/Avatar';
 import auth from '@react-native-firebase/auth';
 import firestore from '@react-native-firebase/firestore';
+import { useFocusEffect } from '@react-navigation/native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StatusBar, StyleSheet, View, useWindowDimensions } from 'react-native';
 import FastImage from 'react-native-fast-image';
@@ -20,9 +21,10 @@ import { REWARD_KEYS } from '../../../games/stickers';
 
 // ---- Map, in design units (390 × 1010), drawn as in the Home artboard.
 // Bottom → top is the journey: Number Forest → Animal Jungle → Letter Town.
-const MAP_H = 1410;
+const MAP_H = 1480; // extra land under Number Forest so its tag clears the Up next card
 const ROAD_TOP = 'M210 600 C150 570 90 530 130 480 C180 420 330 400 270 340 C210 280 100 250 170 190';
-const ROAD = 'M200 960 C80 920 70 860 150 830 C250 790 320 740 250 690 C170 640 90 610 150 560 C220 510 320 480 260 420 C200 360 90 360 140 300 C180 250 250 250 210 200';
+// Stops sit on the curve ends, evenly spaced (190 apart): 960, 770, 580, 390, 200.
+const ROAD = 'M200 960 C90 930 70 820 140 770 C220 720 330 650 250 580 C170 520 90 460 150 390 C200 340 260 260 210 200';
 // The learning journey from the plan, bottom → top:
 // Number Forest → Shape Beach → Animal Jungle → Letter Town → Quiz Castle.
 // Each place is one level on the road. Finished places get a gold star, the first
@@ -30,17 +32,15 @@ const ROAD = 'M200 960 C80 920 70 860 150 830 C250 790 320 740 250 690 C170 640 
 // open (kids are never locked out) but shown quieter.
 const OFF = 400; // the first five places moved down to make room for three new ones at the top
 const PLACES = [
-  { key: 'numbers', game: 'numbers', place: 'Number Forest', label: '1', x: 200, y: 958 + OFF, ring: palette.sun, dot: palette.sun, screen: ScreenNames.numbersExerciseScreen, sign: { r: 12, y: 862 + OFF } },
-  { key: 'shapes', game: 'shapes', place: 'Shape Beach', label: 'shape', x: 152, y: 830 + OFF, ring: palette.coral, dot: palette.coral, screen: ScreenNames.shapesExerciseScreen, sign: { x: 214, y: 792 + OFF } },
-  { key: 'animals', game: 'animals', place: 'Animal Jungle', label: 'animal', x: 254, y: 690 + OFF, ring: palette.mint, dot: palette.mint, screen: ScreenNames.animalsExerciseScreen, sign: { x: 24, y: 586 + OFF } },
-  { key: 'letters', place: 'Letter Town', label: 'letter', x: 260, y: 420 + OFF, ring: palette.sky, dot: palette.sky, screen: ScreenNames.alphabetExerciseScreen, sign: { x: 24, y: 352 + OFF } },
-  { key: 'quiz', game: 'quiz', place: 'Quiz Castle', label: 'castle', x: 210, y: 200 + OFF, ring: palette.purple, dot: palette.purple, screen: ScreenNames.kidsGameExerciseScreen, sign: { x: 24, y: 236 + OFF } },
-  { key: 'match', game: 'match', place: 'Match Meadow', label: 'match', x: 130, y: 480, ring: palette.mint, dot: palette.mint, screen: ScreenNames.matchItScreen, sign: { x: 20, y: 396 } },
-  { key: 'odd', game: 'odd', place: 'Puzzle Hills', label: 'odd', x: 270, y: 340, ring: palette.sun, dot: palette.sunEdge, screen: ScreenNames.oddOneOutScreen, sign: { r: 14, y: 398 }, kiddu: 'left' },
-  { key: 'listen', game: 'listen', place: 'Echo Lake', label: 'listen', x: 170, y: 190, ring: palette.sky, dot: palette.sky, screen: ScreenNames.listenFindScreen, sign: { r: 18, y: 160 }, kiddu: 'left' },
+  { key: 'numbers', game: 'numbers', place: 'Number Forest', label: '1', x: 200, y: 958 + OFF, ring: palette.sun, dot: palette.sun, screen: ScreenNames.numbersExerciseScreen, },
+  { key: 'shapes', game: 'shapes', place: 'Shape Beach', label: 'shape', x: 140, y: 770 + OFF, ring: palette.coral, dot: palette.coral, screen: ScreenNames.shapesExerciseScreen, },
+  { key: 'animals', game: 'animals', place: 'Animal Jungle', label: 'animal', x: 250, y: 580 + OFF, ring: palette.mint, dot: palette.mint, screen: ScreenNames.animalsExerciseScreen, },
+  { key: 'letters', place: 'Letter Town', label: 'letter', x: 150, y: 390 + OFF, ring: palette.sky, dot: palette.sky, screen: ScreenNames.alphabetExerciseScreen, },
+  { key: 'quiz', game: 'quiz', place: 'Quiz Castle', label: 'castle', x: 210, y: 200 + OFF, ring: palette.purple, dot: palette.purple, screen: ScreenNames.kidsGameExerciseScreen, },
+  { key: 'match', game: 'match', place: 'Match Meadow', label: 'match', x: 130, y: 480, ring: palette.mint, dot: palette.mint, screen: ScreenNames.matchItScreen, },
+  { key: 'odd', game: 'odd', place: 'Puzzle Hills', label: 'odd', x: 270, y: 340, ring: palette.sun, dot: palette.sunEdge, screen: ScreenNames.oddOneOutScreen, kiddu: 'left' },
+  { key: 'listen', game: 'listen', place: 'Echo Lake', label: 'listen', x: 170, y: 190, ring: palette.sky, dot: palette.sky, screen: ScreenNames.listenFindScreen, kiddu: 'left' },
 ];
-// Road points between places: little stepping stones.
-const STONES = [{ x: 150, y: 560 + OFF }, { x: 140, y: 300 + OFF }, { x: 196, y: 410 }, { x: 160, y: 262 }];
 
 const Tree = ({ x, y, s = 1, c = palette.mint }) => (
   <G transform={`translate(${x} ${y}) scale(${s})`}>
@@ -96,6 +96,14 @@ const MatchMark = ({ size = 38 }) => (
   </Svg>
 );
 
+// The original light road: white path with soft dashes.
+const RoadPath = ({ d }) => (
+  <G>
+    <Path d={d} fill="none" stroke="#fff" strokeWidth={26} strokeLinecap="round" />
+    <Path d={d} fill="none" stroke={palette.line} strokeWidth={4} strokeDasharray="2 14" strokeLinecap="round" />
+  </G>
+);
+
 const MapArt = ({ width, scale }) => (
   <Svg width={width} height={MAP_H * scale} viewBox={`0 0 390 ${MAP_H}`} style={StyleSheet.absoluteFill}>
     {/* New lands at the top: Echo Lake, Puzzle Hills, Match Meadow */}
@@ -107,29 +115,28 @@ const MapArt = ({ width, scale }) => (
     <Path d="M20 300 Q60 250 100 300Z M300 290 Q340 236 380 290Z" fill="#F7D774" />
     <G transform="translate(330 460)"><Circle r={6} fill={palette.coral} /><Circle cx={-14} cy={10} r={5} fill={palette.purple} /><Circle cx={12} cy={14} r={5} fill={palette.sun} /></G>
     <Tree x={40} y={540} s={0.8} /><Tree x={350} y={530} s={0.9} c="#38B383" />
-    <Path d={ROAD_TOP} fill="none" stroke="#fff" strokeWidth={26} strokeLinecap="round" />
-    <Path d={ROAD_TOP} fill="none" stroke={palette.line} strokeWidth={4} strokeDasharray="2 14" strokeLinecap="round" />
     <G transform={`translate(0 ${OFF})`}>
-    <Path d="M0 140 C120 115 260 165 390 130 V290 C260 320 120 260 0 300Z" fill={palette.purpleSoft} />
-    <Path d="M0 300 C120 260 260 320 390 290 V500 C260 530 120 470 0 510Z" fill={palette.skySoft} />
-    <Path d="M0 510 C120 470 260 530 390 500 V770 C260 800 120 750 0 780Z" fill={palette.mintSoft} />
-    <Path d="M0 780 C120 750 260 800 390 770 V890 C260 915 120 870 0 900Z" fill={palette.coralSoft} />
-    <Path d="M0 900 C120 870 260 915 390 890 V1010 H0Z" fill={palette.sunSoft} />
+    <Path d="M0 140 C120 115 260 165 390 130 V285 C260 315 120 255 0 295Z" fill={palette.purpleSoft} />
+    <Path d="M0 295 C120 255 260 315 390 285 V475 C260 505 120 445 0 485Z" fill={palette.skySoft} />
+    <Path d="M0 485 C120 445 260 505 390 475 V665 C260 695 120 645 0 675Z" fill={palette.mintSoft} />
+    <Path d="M0 675 C120 645 260 695 390 665 V855 C260 880 120 835 0 865Z" fill={palette.coralSoft} />
+    <Path d="M0 865 C120 835 260 880 390 855 V1080 H0Z" fill={palette.sunSoft} />
     <Castle x={322} y={210} />
     <G fill="#fff" opacity={0.9}><Ellipse cx={70} cy={175} rx={30} ry={10} /><Ellipse cx={90} cy={167} rx={18} ry={12} /></G>
     <Hut x={330} y={350} wall={palette.sun} roof={palette.coral} />
     <Hut x={350} y={420} wall="#fff" roof={palette.sky} />
-    <Hut x={70} y={450} wall={palette.coralSoft} roof={palette.purple} />
-    <Tile x={292} y={478} ch="A" bg="#fff" /><Tile x={324} y={470} ch="b" bg={palette.sun} />
-    <Tree x={330} y={580} /><Tree x={360} y={620} s={0.8} c="#38B383" /><Tree x={40} y={680} />
-    <Tree x={70} y={720} s={0.75} c="#38B383" /><Tree x={340} y={730} s={0.9} />
-    <G transform="translate(60 840)"><Circle r={14} fill={palette.coral} opacity={0.8} /></G>
-    <G transform="translate(330 860) rotate(-10)"><Rect x={-12} y={-12} width={24} height={24} rx={5} fill={palette.sun} /></G>
-    <Path d="M86 816 L100 840 H72Z" fill={palette.sky} />
+    <Hut x={44} y={330} wall={palette.coralSoft} roof={palette.purple} />
+    <Tile x={300} y={462} ch="A" bg="#fff" /><Tile x={334} y={452} ch="b" bg={palette.sun} />
+    <Tree x={345} y={540} /><Tree x={360} y={652} s={0.8} c="#38B383" /><Tree x={40} y={560} />
+    <Tree x={72} y={604} s={0.75} c="#38B383" /><Tree x={50} y={650} s={0.7} />
+    <G transform="translate(44 716)"><Circle r={14} fill={palette.coral} opacity={0.8} /></G>
+    <G transform="translate(336 800) rotate(-10)"><Rect x={-12} y={-12} width={24} height={24} rx={5} fill={palette.sun} /></G>
+    <Path d="M320 706 L334 730 H306Z" fill={palette.sky} />
     <Tile x={60} y={950} ch="1" bg="#fff" /><Tile x={96} y={972} ch="2" bg={palette.sky} /><Tile x={340} y={960} ch="3" bg={palette.coral} />
-    <Path d={ROAD} fill="none" stroke="#fff" strokeWidth={26} strokeLinecap="round" />
-    <Path d={ROAD} fill="none" stroke={palette.line} strokeWidth={4} strokeDasharray="2 14" strokeLinecap="round" />
+    <RoadPath d={ROAD} />
     </G>
+    {/* Quiz Castle → Match Meadow → Puzzle Hills → Echo Lake (drawn last so no land covers it) */}
+    <RoadPath d={ROAD_TOP} />
   </Svg>
 );
 
@@ -216,11 +223,27 @@ const HomeScreen = ({ navigation }) => {
   // Open the map where the child is (the current level), not always at the top.
   const scrollRef = useRef(null);
   const { height: screenH } = useWindowDimensions();
-  useEffect(() => {
-    const y = Math.max(0, current.y * scale - screenH * 0.45);
-    const t = setTimeout(() => scrollRef.current?.scrollTo({ y, animated: true }), 350);
+  const scrolledFor = useRef(null);
+  const scrollToCurrent = useCallback((animated = true) => {
+    // Centre the stop in the part of the screen above the Up next card and tab bar.
+    const y = Math.max(0, current.y * scale - (screenH - 220) * 0.5);
+    scrollRef.current?.scrollTo({ y, animated });
+    scrolledFor.current = current.key;
+  }, [current.key, current.y, scale, screenH]);
+  // Coming back to the map (tab switch, after a game): show the current level again.
+  useFocusEffect(useCallback(() => {
+    if (!scrolledFor.current) return undefined;
+    const t = setTimeout(() => scrollToCurrent(true), 150);
     return () => clearTimeout(t);
-  }, [current.key, scale, screenH]);
+  }, [scrollToCurrent]));
+  useEffect(() => {
+    // Opening: jump once the map has its size. Later: glide when the current place changes.
+    if (scrolledFor.current && scrolledFor.current !== current.key) {
+      const t = setTimeout(() => scrollToCurrent(true), 300);
+      return () => clearTimeout(t);
+    }
+    return undefined;
+  }, [current.key, scrollToCurrent]);
   const stopFace = (p, big) => {
     const sz = big ? 40 : 30;
     if (p.label === 'shape') return <ShapeArt name="triangle" size={sz} />;
@@ -238,7 +261,7 @@ const HomeScreen = ({ navigation }) => {
   return (
     <View style={styles.root}>
       <StatusBar barStyle="dark-content" />
-      <ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + 150 }} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={scrollRef} onContentSizeChange={() => { if (!scrolledFor.current) scrollToCurrent(false); }} contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + 150 }} showsVerticalScrollIndicator={false}>
         <View style={{ height: MAP_H * scale }} accessibilityLabel="Learning map">
           <MapArt width={width} scale={scale} />
 
@@ -264,23 +287,6 @@ const HomeScreen = ({ navigation }) => {
           </View>
           {loadError ? <View style={[styles.pad, { position: 'absolute', top: insets.top + 84, left: 0, right: 0 }]}><InlineError message={loadError} onRetry={fetchUserData} /></View> : null}
 
-          {/* Place signs with level progress */}
-          {PLACES.map(p => {
-            const l = levels.info[p.key];
-            return (
-              <View key={`sign-${p.key}`} pointerEvents="none" style={[styles.sign, p.sign.r != null ? { right: p.sign.r * scale } : { left: p.sign.x * scale }, { top: p.sign.y * scale }]}>
-                <View style={[styles.dot, { backgroundColor: p.dot }]} />
-                <Label>{p.place}</Label>
-                <Label style={{ color: palette.inkMuted }}>{l.level ? ` · Lv ${l.level}` : l.done ? ' · done' : ` · ${l.step}/${l.total}`}</Label>
-              </View>
-            );
-          })}
-
-          {/* Stepping stones between places */}
-          {STONES.map((st, i) => (
-            <View key={`stone-${i}`} pointerEvents="none" style={[styles.stone, { left: st.x * scale - 9, top: st.y * scale - 9 }]} />
-          ))}
-
           {/* Levels */}
           {PLACES.map(p => {
             const l = levels.info[p.key];
@@ -301,6 +307,26 @@ const HomeScreen = ({ navigation }) => {
                 {stopFace(p, false)}
                 {l.done ? <View style={styles.stopStar} pointerEvents="none"><StarBadge /></View> : null}
               </Pressable>
+            );
+          })}
+
+          {/* Name tag under every stop: place + level, always centred on its stop. */}
+          {PLACES.map(p => {
+            const l = levels.info[p.key];
+            const isCurrent = p.key === levels.currentKey;
+            const tagW = 170;
+            const left = Math.min(Math.max(p.x * scale - tagW / 2, 6), width - tagW - 6);
+            const top = (p.y * scale) + (isCurrent ? 54 : 34);
+            const badge = l.level ? `Lv ${l.level}` : l.done ? 'Done' : `${l.step}/${l.total}`;
+            return (
+              <View key={`sign-${p.key}`} pointerEvents="none" style={[styles.tagWrap, { left, top, width: tagW }]}>
+                <View style={[styles.sign, isCurrent && styles.signCurrent]}>
+                  <Label numberOfLines={1} style={styles.signTxt}>{p.place}</Label>
+                  <View style={[styles.lvChip, { backgroundColor: p.ring + '33' }]}>
+                    <Label style={styles.lvTxt}>{badge}</Label>
+                  </View>
+                </View>
+              </View>
             );
           })}
 
@@ -338,13 +364,17 @@ const styles = StyleSheet.create({
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingLeft: 8, paddingRight: 14, borderRadius: radius.pill, backgroundColor: palette.card, borderWidth: 1, borderColor: '#EFE6D8', ...shadow.soft },
   pillTxt: { fontSize: 16, lineHeight: 20 },
   pad: { paddingHorizontal: space.xl },
-  sign: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: palette.card, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6, ...shadow.soft },
+  tagWrap: { position: 'absolute', alignItems: 'center', zIndex: 3 },
+  sign: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: palette.card, borderRadius: 14, paddingLeft: 12, paddingRight: 5, paddingVertical: 4, borderWidth: 1, borderColor: palette.lineSoft, ...shadow.soft },
+  signCurrent: { borderColor: palette.skyStrong, borderWidth: 2 },
+  signTxt: { fontSize: 13, lineHeight: 18, maxWidth: 110 },
+  lvChip: { borderRadius: 10, paddingHorizontal: 7, paddingVertical: 1 },
+  lvTxt: { fontSize: 11, lineHeight: 16, color: palette.ink },
   dot: { width: 10, height: 10, borderRadius: 5 },
   lock: { position: 'absolute', width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.85)', borderWidth: 1.5, borderColor: palette.line, alignItems: 'center', justifyContent: 'center' },
   stop: { position: 'absolute', width: 56, height: 56, borderRadius: 28, borderWidth: 3, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center', ...shadow.soft },
   stopLabel: { fontFamily: 'Baloo2-ExtraBold', fontSize: 20, lineHeight: 26 },
   stopLater: { opacity: 0.85, borderStyle: 'dashed' },
-  stone: { position: 'absolute', width: 18, height: 18, borderRadius: 9, backgroundColor: '#fff', borderWidth: 2, borderColor: palette.line },
   stopStar: { position: 'absolute', top: -10, right: -10 },
   current: { position: 'absolute', width: 100, height: 100, borderRadius: 50, backgroundColor: 'rgba(77,166,255,0.22)', alignItems: 'center', justifyContent: 'center' },
   currentInner: { width: 80, height: 80, borderRadius: 40, backgroundColor: palette.skyStrong, alignItems: 'center', justifyContent: 'center', ...shadow.button },
@@ -357,4 +387,8 @@ const styles = StyleSheet.create({
 });
 
 export default HomeScreen;
+
+
+
+
 

@@ -8,7 +8,6 @@ import {
   View,
 } from 'react-native';
 import Tts from 'react-native-tts';
-import Sound from 'react-native-nitro-sound';
 
 import {isTablet, rhp} from '../../../../constants/dimensions';
 import {useLoaderProvider} from '../../../../contextAPI';
@@ -27,35 +26,24 @@ const AnimalsScreen = () => {
     const timer = setTimeout(() => setLoader(false), 1000);
     return () => {
       clearTimeout(timer);
-      Sound.stopPlayer();
+      Tts.stop();
     };
   }, [setLoader]);
 
-  const stopAndGoBack = async () => {
-    await Sound.stopPlayer();
+  const stopAndGoBack = () => {
+    Tts.stop();
     setPlayingSound(null);
     navigation.goBack();
   };
 
   const renderItem = ({item}) => {
-    const {letter, image, soundFile} = item;
-
-    const handleSpeakerPress = () => {
-      console.log('🚀 ~ handleSpeakerPress ~ item:', item);
-      const word = item.letter;
-      console.log('🚀 ~ handleSpeakerPress ~ word:', word);
-      Tts.speak(word);
-      Tts.setDefaultVoice('com.apple.speech.synthesis.voice.Albert');
-      Tts.setDefaultPitch(0.7);
-      Tts.setDefaultRate(0.5, true);
-    };
+    const {letter, image} = item;
 
     return (
       <View>
         <AnimalSoundComponent
           letter={letter}
           URI={image}
-          soundFile={soundFile}
           setPlayingSound={setPlayingSound}
           playingSound={playingSound}
         />

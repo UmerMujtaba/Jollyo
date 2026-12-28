@@ -65,7 +65,13 @@ export const KZButton = ({
 
 const styles = StyleSheet.create({
   block: { alignSelf: 'stretch' },
-  base: { height: size.button, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28 },
+  base: {
+    height: size.button,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+  },
   small: { height: 52, paddingHorizontal: 22 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   text: { fontFamily: fontFamily.bodyHeavy, fontSize: 20 },

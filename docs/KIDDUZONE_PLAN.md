@@ -275,3 +275,5 @@ Known: in debug builds the emulator process is sometimes killed with no app cras
 - Play Console: create subscriptions `kiddu_premium_1m`, `kiddu_premium_3m`, `kiddu_premium_6m`, each with one auto-renewing base plan; set PKR prices by hand for Pakistan; upload a build to internal testing and add licence testers to try purchases.
 - No server check of purchase tokens yet. Before scaling, verify tokens on a server (Play Developer API) or a Cloud Function.
 - iOS: Premium shows plans but buying is off until App Store products are added.
+
+- **Version 2:** Kid Activity Stats screen (per-game levels, accuracy, time per day). Its Settings menu entry is commented out in `menuContainer`; v1 shows the weekly card on Settings.

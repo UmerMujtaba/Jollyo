@@ -12,7 +12,6 @@ export const speak = text => {
     // Every Tts call can reject (no engine / no voice data): never let that surface as an error.
     const quiet = p => (p && typeof p.catch === 'function' ? p.catch(() => {}) : p);
     quiet(Tts.stop());
-    quiet(Tts.setDefaultRate(0.42, true));
     quiet(Tts.speak(String(text)));
   } catch (e) {
     // TTS unavailable: the question is still on screen.

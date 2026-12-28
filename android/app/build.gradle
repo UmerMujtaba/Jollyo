@@ -94,7 +94,8 @@ android {
     // Phones use arm64-v8a; the emulator uses x86_64. Play Store builds use an .aab anyway.
     splits {
         abi {
-            enable true
+            // Only for APKs (assemble). An .aab (bundle) splits per device on Google Play by itself.
+            enable gradle.startParameter.taskNames.any { it.toLowerCase().contains("assemble") }
             reset()
             include "arm64-v8a", "armeabi-v7a", "x86_64"
             universalApk false
@@ -107,15 +108,29 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Upload key for Google Play. Put these 4 lines in ~/.gradle/gradle.properties
+        // (never commit passwords):
+        //   KIDDU_UPLOAD_STORE_FILE=/absolute/path/to/kiddu-upload.jks
+        //   KIDDU_UPLOAD_KEY_ALIAS=kiddu-upload
+        //   KIDDU_UPLOAD_STORE_PASSWORD=...
+        //   KIDDU_UPLOAD_KEY_PASSWORD=...
+        release {
+            if (project.hasProperty('KIDDU_UPLOAD_STORE_FILE')) {
+                storeFile file(KIDDU_UPLOAD_STORE_FILE)
+                storePassword KIDDU_UPLOAD_STORE_PASSWORD
+                keyAlias KIDDU_UPLOAD_KEY_ALIAS
+                keyPassword KIDDU_UPLOAD_KEY_PASSWORD
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            // Signed with the upload key when it's configured (see signingConfigs.release above);
+            // otherwise falls back to the debug key, which Google Play rejects.
+            signingConfig project.hasProperty('KIDDU_UPLOAD_STORE_FILE') ? signingConfigs.release : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }

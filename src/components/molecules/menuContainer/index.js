@@ -52,8 +52,10 @@ export const MenuContainer = () => {
     <View style={styles.container}>
       <MenuItemTile index={0} icon="user" title={Strings.kidsProfileSetting} subHeading={Strings.manageYourKidsProfile}
         onPress={() => navigation.navigate(ScreenNames.AuthStack, { screen: ScreenNames.profile, params: { editing: true } })} />
+      {/* Version 2: detailed Kid Activity Stats screen (the Settings "This week" card covers v1).
       <MenuItemTile index={1} icon="stats" title={Strings.kidActivityStats} subHeading={Strings.reviewYourKidGoals}
         onPress={() => navigation.navigate(ScreenNames.UnderProgressScreen)} />
+      */}
       <MenuItemTile index={2} icon="book" title={Strings.userGuide} subHeading={Strings.goThroughGuideForApp} onPress={handleUserGuide} />
       <MenuItemTile index={3} icon="clock" title="Manage Screen Time" subHeading="Daily limit for play time"
         onPress={() => navigation.navigate(ScreenNames.screenTimeScreen)} />

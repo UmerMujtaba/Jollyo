@@ -367,6 +367,21 @@ js += ['',
        'export const hasObjectPic = n => !!find(OBJECT_SVG, n);',
        'export const hasShapePic = n => !!find(SHAPE_SVG, n);',
        'export const ShapePic = ({ name, size = 90 }) => { const x = find(SHAPE_SVG, name); return x ? <SvgXml xml={x} width={size} height={size} /> : null; };', '']
+
+DRAWN = '''
+// Any drawn picture for a word (animal, vehicle, object), or null so callers can fall back to a photo.
+const ALIAS = { flower: 'Flower', rose: 'Flower', ballon: null, hen: 'Chicken', kitten: 'Cat', bunny: null, 'ice cream': 'Ice Cream' };
+export const hasDrawnPic = n => { const k = ALIAS[norm(n)] !== undefined ? ALIAS[norm(n)] : n; return !!k && (hasAnimalPic(k) || hasVehiclePic(k) || hasObjectPic(k)); };
+export const DrawnPic = ({ name, size = 120 }) => {
+  const k = ALIAS[norm(name)] !== undefined ? ALIAS[norm(name)] : name;
+  if (!k) return null;
+  if (hasAnimalPic(k)) return <AnimalPic name={k} size={size} />;
+  if (hasObjectPic(k)) return <ObjectPic name={k} size={size} />;
+  if (hasVehiclePic(k)) return <VehiclePic name={k} size={size} />;
+  return null;
+};
+'''
+js.append(DRAWN)
 open('/home/claude/kzart/LearnPictures.js', 'w').write('\n'.join(js))
 
 cells = []
