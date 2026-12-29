@@ -3,11 +3,12 @@ import auth from '@react-native-firebase/auth';
 import firestore from '@react-native-firebase/firestore';
 import { useFocusEffect } from '@react-navigation/native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StatusBar, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, Pressable, ScrollView, StatusBar, StyleSheet, View, useWindowDimensions } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Ellipse, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { useDispatch, useSelector } from 'react-redux';
+import { lessonsFrom } from '../../../redux/slices/alphabetsExerciseSlice';
 
 import { AnimalFace, Icon, InlineError, Kiddu, KZButton, KZCard, Label, ShapeArt, TAB_BAR_SPACE, Title, tabBarBottom } from '../../../components/kz';
 import { ScreenNames } from '../../../constants/strings';
@@ -164,7 +165,8 @@ const HomeScreen = ({ navigation }) => {
   const playSound = useSound(soundAssets.click);
   const userId = auth().currentUser?.uid;
   const { username, avatar, gender } = useSelector(s => s.userReducer);
-  const lessons = useSelector(s => s.alphabetsExerciseReducer?.alphabetsExerciseList || []);
+  const spokenWords = useSelector(s => s.alphabetsExerciseReducer?.spoken);
+  const lessons = useMemo(() => lessonsFrom(spokenWords), [spokenWords]);
   const [loadError, setLoadError] = useState(null);
   const playedDates = useSelector(s => s.timerReducer?.playedDates || []);
   const rewards = useSelector(s => s.rewardsReducer || {});
@@ -224,6 +226,12 @@ const HomeScreen = ({ navigation }) => {
   const scrollRef = useRef(null);
   const { height: screenH } = useWindowDimensions();
   const scrolledFor = useRef(null);
+  // The map fades in once it sits on the current level, so it never flashes the top first.
+  const fade = useRef(new Animated.Value(0)).current;
+  const reveal = useCallback(() => {
+    Animated.timing(fade, { toValue: 1, duration: 220, useNativeDriver: true }).start();
+  }, [fade]);
+  useEffect(() => { const t = setTimeout(reveal, 700); return () => clearTimeout(t); }, [reveal]); // safety net
   const scrollToCurrent = useCallback((animated = true) => {
     // Centre the stop in the part of the screen above the Up next card and tab bar.
     const y = Math.max(0, current.y * scale - (screenH - 220) * 0.5);
@@ -261,7 +269,8 @@ const HomeScreen = ({ navigation }) => {
   return (
     <View style={styles.root}>
       <StatusBar barStyle="dark-content" />
-      <ScrollView ref={scrollRef} onContentSizeChange={() => { if (!scrolledFor.current) scrollToCurrent(false); }} contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + 150 }} showsVerticalScrollIndicator={false}>
+      <Animated.View style={{ flex: 1, opacity: fade }}>
+      <ScrollView ref={scrollRef} onContentSizeChange={() => { if (!scrolledFor.current) { scrollToCurrent(false); requestAnimationFrame(reveal); } }} contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + 150 }} showsVerticalScrollIndicator={false}>
         <View style={{ height: MAP_H * scale }} accessibilityLabel="Learning map">
           <MapArt width={width} scale={scale} />
 
@@ -340,6 +349,7 @@ const HomeScreen = ({ navigation }) => {
           <KidSafeBanner placement="home" />
         </View>
       </ScrollView>
+      </Animated.View>
 
       {/* Up next */}
       {/* Sits 14px above the floating tab bar (same maths as KZTabBar), as in the design. */}

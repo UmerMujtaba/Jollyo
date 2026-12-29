@@ -26,7 +26,17 @@ export const describePurchaseError = e => {
     case ErrorCode.Pending: return { kind: 'pending', message: 'Your payment is pending. Premium unlocks as soon as Google Play confirms it.' };
     case ErrorCode.AlreadyOwned: return { kind: 'owned', message: 'You already have Premium. Tap "Restore purchase" to unlock it here.' };
     case ErrorCode.BillingUnavailable: return { kind: 'store', message: 'Google Play billing is not available on this device.' };
-    default: return { kind: 'unknown', message: 'The purchase did not go through. You have not been charged.' };
+    case ErrorCode.ItemUnavailable:
+    case ErrorCode.SkuNotFound:
+      return { kind: 'store', message: 'This plan is not available on Google Play yet. Please try again later.', code: e.code };
+    case ErrorCode.PurchaseInProgress: return { kind: 'pending', message: 'A purchase is already open. Please finish it first.' };
+    default:
+      // Show the store's code so testers can report exactly what failed (e.g. developer-error).
+      return {
+        kind: 'unknown',
+        code: e.code,
+        message: `The purchase did not go through. You have not been charged.${e.code ? ` (code: ${e.code}${e.debugMessage ? ` – ${e.debugMessage}` : ''})` : ''}`,
+      };
   }
 };
 
@@ -111,7 +121,7 @@ export const PurchasesProvider = ({ children }) => {
     const subA = purchaseUpdatedListener(p => { onPurchase(p); });
     const subB = purchaseErrorListener(e => {
       const err = describePurchaseError(e);
-      if (err?.kind !== 'cancelled') log(e);
+      if (err?.kind !== 'cancelled') log(new Error(`IAP ${e?.code}: ${e?.message} ${e?.debugMessage || ''}`));
       pending.current?.({ ok: false, error: err });
       pending.current = null;
     });
@@ -144,6 +154,7 @@ export const PurchasesProvider = ({ children }) => {
       type: 'subs',
       request: { google: { skus: [pkg.sku], subscriptionOffers: pkg.offerToken ? [{ sku: pkg.sku, offerToken: pkg.offerToken }] : [] } },
     }).catch(e => {
+      log(new Error(`IAP request ${e?.code}: ${e?.message} ${e?.debugMessage || ''}`));
       const err = describePurchaseError(e);
       if (pending.current === resolve) { pending.current = null; resolve({ ok: false, error: err }); }
     });

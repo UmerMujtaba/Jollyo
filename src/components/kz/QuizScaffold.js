@@ -1,22 +1,14 @@
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import Tts from 'react-native-tts';
+import { say } from '../../services/ttsSafe';
 import { palette, space } from '../../theme';
 import { FeedbackSheet } from './FeedbackSheet';
 import { IconButton } from './IconButton';
 import { H2, Label } from './KZText';
 import { TopBar } from './TopBar';
 
-export const speak = text => {
-  try {
-    // Every Tts call can reject (no engine / no voice data): never let that surface as an error.
-    const quiet = p => (p && typeof p.catch === 'function' ? p.catch(() => {}) : p);
-    quiet(Tts.stop());
-    quiet(Tts.speak(String(text)));
-  } catch (e) {
-    // TTS unavailable: the question is still on screen.
-  }
-};
+// The app's one voice (ttsSafe): stops what's playing and speaks at once. Never throws.
+export const speak = text => say(text);
 
 /**
  * Shared quiz template (Numbers, Shapes, Animals, Mixed Quiz), matching the design:

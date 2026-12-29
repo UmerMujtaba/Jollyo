@@ -292,6 +292,14 @@ OBJECTS['Car'] = VEHICLES['Car'].replace('viewBox="0 0 100 72"', 'viewBox="0 -14
 SHAPES = art2.SHAPES
 OBJECTS['Kite'] = OBJECTS['Kites']
 
+# ---------- v4 art: every Letter Town word ----------
+import art3
+_a3, _o3 = art3.build(globals())
+for _k, _v in _a3.items():
+    ANIMALS.setdefault(_k, _v)
+for _k, _v in _o3.items():
+    OBJECTS.setdefault(_k, _v)
+
 
 def _uniq_ids(table, prefix):
     import re as _re
@@ -370,7 +378,7 @@ js += ['',
 
 DRAWN = '''
 // Any drawn picture for a word (animal, vehicle, object), or null so callers can fall back to a photo.
-const ALIAS = { flower: 'Flower', rose: 'Flower', ballon: null, hen: 'Chicken', kitten: 'Cat', bunny: null, 'ice cream': 'Ice Cream' };
+const ALIAS = { flower: 'Flower', rose: 'Flower', ballon: null, hen: 'Chicken', kitten: 'Cat', bunny: 'Rabbit', 'ice cream': 'Ice Cream', yacht: 'Boat', truck: 'Truck', fox: null };
 export const hasDrawnPic = n => { const k = ALIAS[norm(n)] !== undefined ? ALIAS[norm(n)] : n; return !!k && (hasAnimalPic(k) || hasVehiclePic(k) || hasObjectPic(k)); };
 export const DrawnPic = ({ name, size = 120 }) => {
   const k = ALIAS[norm(name)] !== undefined ? ALIAS[norm(name)] : name;

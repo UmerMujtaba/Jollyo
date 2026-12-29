@@ -9,6 +9,9 @@ import { palette } from '../../../theme';
 export const HeadingText = ({ title = 'Welcome!', sub = 'Grown-ups, start here.', pose = 'wave', tint = palette.skySoft, accent = palette.sky }) => {
   const { width } = useWindowDimensions();
   const s = width / 390;
+  // Kiddu takes the right side; the title gets the rest, so it never slides under him on small phones.
+  const kidduSize = Math.min(200 * s, width * 0.46);
+  const textWidth = width - 24 - kidduSize * 0.86;
   return (
     <View style={[styles.hero, { backgroundColor: tint, height: 300 * s }]}>
       <Svg width={width} height={300 * s} viewBox="0 0 390 300" style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -18,18 +21,18 @@ export const HeadingText = ({ title = 'Welcome!', sub = 'Grown-ups, start here.'
         <Circle cx={300} cy={180} r={6} fill="#fff" opacity={0.8} />
         <Circle cx={360} cy={240} r={12} fill="#fff" opacity={0.6} />
       </Svg>
-      <View style={[styles.text, { left: 24, bottom: 34 }]}>
-        <H1 accessibilityRole="header">{title}</H1>
-        <BodyLg style={{ marginTop: 6 }}>{sub}</BodyLg>
+      <View style={[styles.text, { left: 24, bottom: 34, width: textWidth }]}>
+        <H1 accessibilityRole="header" adjustsFontSizeToFit numberOfLines={2} maxFontSizeMultiplier={1.2}>{title}</H1>
+        <BodyLg style={{ marginTop: 6 }} maxFontSizeMultiplier={1.2}>{sub}</BodyLg>
       </View>
       <View style={[styles.kiddu, { right: -6 * s, bottom: -26 * s }]} pointerEvents="none">
-        <Kiddu pose={pose} size={200 * s} accessibilityLabel="" />
+        <Kiddu pose={pose} size={kidduSize} accessibilityLabel="" />
       </View>
     </View>
   );
 };
 const styles = StyleSheet.create({
   hero: { borderBottomLeftRadius: 48, borderBottomRightRadius: 48, overflow: 'hidden' },
-  text: { position: 'absolute', maxWidth: 200 },
+  text: { position: 'absolute' },
   kiddu: { position: 'absolute' },
 });

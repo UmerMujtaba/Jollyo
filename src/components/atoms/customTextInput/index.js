@@ -29,7 +29,7 @@ export const CustomTextInput = forwardRef(({ style, inputText, placeholder, icon
 });
 const styles = StyleSheet.create({
   ring: { borderRadius: 24, padding: 4, margin: -4 },
-  ringOn: { backgroundColor: 'rgba(77,166,255,0.16)' },
+  ringOn: {}, // focus shows as the sky border only (no blue shade behind the field)
   box: { height: 62, borderRadius: 20, backgroundColor: palette.card, borderWidth: 1.5, borderColor: palette.line, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18 },
   focused: { borderColor: palette.sky },
   input: { flex: 1, minWidth: 0, fontFamily: fontFamily.bodyBold, fontSize: 18, color: palette.ink, paddingVertical: 0 },

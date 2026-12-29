@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import Tts from 'react-native-tts';
+import { say } from '../../../../services/ttsSafe';
 
 import {isTablet, rhp} from '../../../../constants/dimensions';
 import {useLoaderProvider} from '../../../../contextAPI';
@@ -33,8 +34,7 @@ const Vehicle = () => {
       console.log('🚀 ~ handleSpeakerPress ~ item:', item);
       const word = item.letter;
       console.log('🚀 ~ handleSpeakerPress ~ word:', word);
-      Tts.stop();
-      Tts.speak(word, { rate: 0.48, pitch: 1.0 });
+      say(word);
     };
     return (
       <View>

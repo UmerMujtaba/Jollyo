@@ -2,6 +2,7 @@ import { palette } from '../../../../theme';
 import React from 'react';
 import {FlatList, ImageBackground, View} from 'react-native';
 import Tts from 'react-native-tts';
+import { say } from '../../../../services/ttsSafe';
 
 import {shapesData} from '../../../../utils/shapesScreenData';
 import {styles} from './styles';
@@ -19,10 +20,7 @@ const ShapesScreen = () => {
       console.log('🚀 ~ handleSpeakerPress ~ item:', item);
       const word = item.letter;
       console.log('🚀 ~ handleSpeakerPress ~ word:', word);
-      Tts.speak(word);
-      Tts.setDefaultVoice('com.apple.speech.synthesis.voice.Albert');
-      Tts.setDefaultPitch(0.5);
-      Tts.setDefaultRate(0.6, true);
+      say(word);
     };
 
     return (

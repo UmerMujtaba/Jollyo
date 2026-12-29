@@ -67,7 +67,7 @@ export const ChoiceGame = ({ config }) => {
 
   useEffect(() => () => { clearTimers(); try { Tts.stop(); } catch (_) {} }, []);
   useEffect(() => {
-    const t = setTimeout(() => speak(q.say && config.autoSpeak ? q.say : q.prompt), 250);
+    const t = setTimeout(() => speak(q.say && config.autoSpeak ? q.say : q.prompt), 40); // right away, once the new question is on screen
     return () => clearTimeout(t);
   }, [q, config.autoSpeak]);
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, StyleSheet, View } from 'react-native';
 import Svg, { Path, G } from 'react-native-svg';
 import { palette, space } from '../../theme';
@@ -21,16 +21,36 @@ const Rays = ({ size = 280 }) => (
  * End of a level (design: "You earned a sticker!"). With a sticker it shows the sticker
  * on sun rays; when the set is already full it shows Kiddu cheering.
  */
+// How long the "next level" bar takes to fill before the next level starts by itself.
+const AUTO_NEXT_MS = 5000;
+
 export const LevelDoneModal = ({ visible, level, sticker, onNext, onHome }) => {
   const pop = useRef(new Animated.Value(0)).current;
+  const fill = useRef(new Animated.Value(0)).current;
+  const [barW, setBarW] = useState(0);
+  const nextRef = useRef(onNext);
+  nextRef.current = onNext;
+  const fired = useRef(false);
+  const goNext = () => {
+    if (fired.current) return; // one advance, whether the bar finishes or the button is tapped
+    fired.current = true;
+    fill.stopAnimation();
+    if (nextRef.current) nextRef.current();
+  };
   useEffect(() => {
-    if (visible) {
-      pop.setValue(0);
-      Animated.timing(pop, { toValue: 1, duration: 420, easing: Easing.out(Easing.back(1.6)), useNativeDriver: true }).start();
-    }
-  }, [visible, pop]);
+    if (!visible) { fill.stopAnimation(); return undefined; }
+    fired.current = false;
+    pop.setValue(0);
+    fill.setValue(0);
+    Animated.timing(pop, { toValue: 1, duration: 420, easing: Easing.out(Easing.back(1.6)), useNativeDriver: true }).start();
+    // The bar fills while the child enjoys the sticker; when it's full the next level starts.
+    const anim = Animated.timing(fill, { toValue: 1, duration: AUTO_NEXT_MS, delay: 600, easing: Easing.linear, useNativeDriver: true });
+    anim.start(({ finished }) => { if (finished) goNext(); });
+    return () => anim.stop();
+  }, [visible, pop, fill]); // eslint-disable-line react-hooks/exhaustive-deps
+  const home = () => { fired.current = true; fill.stopAnimation(); if (onHome) onHome(); };
   return (
-    <Modal visible={!!visible} animationType="fade" transparent statusBarTranslucent onRequestClose={onHome}>
+    <Modal visible={!!visible} animationType="fade" transparent statusBarTranslucent onRequestClose={home}>
       <View style={styles.scrim}>
         <View style={styles.card} accessibilityViewIsModal>
           <View style={styles.top} pointerEvents="none">
@@ -44,9 +64,15 @@ export const LevelDoneModal = ({ visible, level, sticker, onNext, onHome }) => {
           <BodyLg style={[styles.center, { color: palette.inkMuted }]}>
             {sticker ? `${sticker.name} joins your book.` : `Great job! Level ${level + 1} is ready.`}
           </BodyLg>
-          <View style={{ alignSelf: 'stretch', gap: space.md, marginTop: space.sm }}>
-            <KZButton title={`Play level ${level + 1}`} variant="sun" onPress={onNext} />
-            <KZButton title="Home" variant="ghost" icon="games" onPress={onHome} />
+          <View style={styles.next} accessibilityLabel={`Level ${level + 1} starts in a moment`} accessibilityLiveRegion="polite">
+            <Label style={styles.nextLabel}>{`Level ${level + 1} is starting…`}</Label>
+            <View style={styles.track} onLayout={e => setBarW(e.nativeEvent.layout.width)}>
+              <Animated.View style={[styles.bar, { width: barW, transform: [{ translateX: fill.interpolate({ inputRange: [0, 1], outputRange: [-barW, 0] }) }] }]} />
+            </View>
+          </View>
+          <View style={{ alignSelf: 'stretch', gap: space.md, marginTop: space.xs || 4 }}>
+            <KZButton title={`Play level ${level + 1} now`} variant="sun" onPress={goNext} />
+            <KZButton title="Home" variant="ghost" icon="games" onPress={home} />
           </View>
         </View>
       </View>
@@ -60,5 +86,9 @@ const styles = StyleSheet.create({
   rays: { position: 'absolute', top: -150, alignSelf: 'center' },
   tag: { backgroundColor: palette.sun, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, marginTop: 8 },
   center: { textAlign: 'center' },
+  next: { alignSelf: 'stretch', gap: 6, marginTop: space.sm },
+  nextLabel: { textAlign: 'center', color: palette.inkMuted, fontSize: 14 },
+  track: { height: 14, borderRadius: 7, backgroundColor: palette.sunken, overflow: 'hidden' },
+  bar: { height: 14, borderRadius: 7, backgroundColor: palette.mint },
 });
 export default LevelDoneModal;

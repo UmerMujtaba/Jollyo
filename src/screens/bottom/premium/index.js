@@ -72,8 +72,7 @@ const PremiumScreen = () => {
       <IconButton icon="close" onPress={() => navigation.goBack()} accessibilityLabel="Close" />
       <View style={styles.heroRow}>
         <View style={styles.flex}>
-          <View style={styles.crown}><Icon name="crown" size={28} /></View>
-          <H1 style={{ marginTop: space.sm }}>{isPremium ? "You're Premium!" : 'Go Premium'}</H1>
+          <H1>{isPremium ? "You're Premium!" : 'Go Premium'}</H1>
           <BodyLg style={{ color: palette.ink }}>{isPremium ? 'Thanks for supporting Kiddu Island.' : 'Unlock all of Kiddu Island.'}</BodyLg>
         </View>
         <Kiddu pose="cheer" size={130} accessibilityLabel="" />
@@ -140,7 +139,7 @@ const PremiumScreen = () => {
           ) : null}
           <Label style={styles.legal}>
             Subscriptions renew automatically at the price shown unless cancelled at least 24 hours before the end of the period.
-            Payment is charged to your Google Play account. Manage or cancel anytime in Google Play > Subscriptions.
+            Payment is charged to your Google Play account. Manage or cancel anytime in Google Play {'>'} Subscriptions.
           </Label>
         </View>
       </ScrollView>

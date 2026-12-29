@@ -7,7 +7,7 @@ import {
   View
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import Sound from 'react-native-nitro-sound';
+import { say } from '../../../services/ttsSafe';
 
 import { useNetworkImageHandler } from '../../../hooks';
 
@@ -28,55 +28,18 @@ export const AlphabetComponent = ({
   const [isPlaying, setIsPlaying] = useState(false);
   const {imageError, setImageError, isConnected} = useNetworkImageHandler();
 
+  // Letters and numbers are said with the app's one voice (same as every other screen),
+  // instead of recorded clips that had a different voice and needed the internet.
   useEffect(() => {
-    let listener;
-    if (isPlaying) {
-      listener = Sound.addPlaybackEndListener(() => {
-        setIsPlaying(false);
-        setPlayingSound(null);
-        if (listener) {
-          Sound.removePlaybackEndListener(listener);
-        }
-      });
-    }
-    return () => {
-      if (listener) {
-        Sound.removePlaybackEndListener(listener);
-      }
-    };
+    if (!isPlaying) return undefined;
+    const t = setTimeout(() => { setIsPlaying(false); if (setPlayingSound) setPlayingSound(null); }, 900);
+    return () => clearTimeout(t);
   }, [isPlaying, setPlayingSound]);
 
-  const playPause = async () => {
-    if (!isConnected) {
-      // Alert the user about the lack of internet connection
-      Alert.alert(
-        'No Internet Connection',
-        'Please check your connection and try again.',
-        [{text: 'OK'}],
-        {cancelable: false},
-      );
-      return;
-    }
-    if (isPlaying) {
-      console.log('Sound is already playing. Please wait for it to finish.');
-      return;
-    }
-
-    if (playingSound && playingSound !== letter) {
-      console.log('Another sound is already playing. Please wait.');
-      return;
-    }
-
-    try {
-      setIsPlaying(true);
-      setPlayingSound(letter);
-      await Sound.startPlayer(soundFile);
-      console.log(`Playback started for ${letter}`);
-    } catch (error) {
-      console.error(`Failed to play sound for letter ${letter}:`, error);
-      setIsPlaying(false);
-      setPlayingSound(null);
-    }
+  const playPause = () => {
+    say(String(letter));
+    setIsPlaying(true);
+    if (setPlayingSound) setPlayingSound(letter);
   };
 
   return (

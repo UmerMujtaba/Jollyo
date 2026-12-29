@@ -1,6 +1,7 @@
 import {images} from '../assets/images';
 import {ScreenNames} from '../constants/strings';
 
+// Pictures are drawn in-app (LearnPictures: DrawnPic); words were picked so every one has a clear drawing.
 export const alphabetData = [
   {
     image: images.alphabets.aligator,
@@ -13,14 +14,9 @@ export const alphabetData = [
     exercises: [
       {name: 'Apple', image: images.letterA.apple},
       {name: 'Alligator', image: images.letterA.aligator},
-      {name: 'Axe', image: images.letterA.axe},
       {name: 'Airplane', image: images.letterA.airplane},
-      {name: 'Arrow', image: images.letterA.arrow},
-      {name: 'Ape', image: images.letterA.ape},
-      {name: 'Arm', image: images.letterA.arm},
-      {name: 'Angel', image: images.letterA.angel},
-      {name: 'Aunt', image: images.letterA.aunt},
       {name: 'Ambulance', image: images.letterA.ambulance},
+      {name: 'Arrow', image: images.letterA.arrow},
     ],
   },
   {
@@ -32,17 +28,10 @@ export const alphabetData = [
     screen: ScreenNames.alphabetExerciseMainScreen,
     progress: 0,
     exercises: [
-      {name: 'Bat', image: images.letterB.bat},
       {name: 'Ball', image: images.letterB.ball},
-      {name: 'Bus', image: images.letterB.bus},
-      {name: 'Bread', image: images.letterB.bread},
-      {name: 'Brain', image: images.letterB.brain},
-      {name: 'Bag', image: images.letterB.bag},
-      {name: 'Bunny', image: images.letterB.bunny},
       {name: 'Banana', image: images.letterB.banana},
       {name: 'Bear', image: images.letterB.bear},
-      {name: 'Ballon', image: images.letterB.ballon},
-      {name: 'Baby', image: images.letterB.baby},
+      {name: 'Bus', image: images.letterB.bus},
       {name: 'Book', image: images.letterB.book},
     ],
   },
@@ -57,13 +46,9 @@ export const alphabetData = [
     exercises: [
       {name: 'Cat', image: images.letterC.cat},
       {name: 'Car', image: images.letterC.car},
-      {name: 'Carrot', image: images.letterC.carrot},
-      {name: 'Clock', image: images.letterC.clock},
       {name: 'Cow', image: images.letterC.cow},
-      {name: 'Cap', image: images.letterC.cap},
       {name: 'Cake', image: images.letterC.cake},
-      {name: 'Clouds', image: images.letterC.clouds},
-      {name: 'Comb', image: images.letterC.comb},
+      {name: 'Carrot', image: images.letterC.carrot},
     ],
   },
   {
@@ -75,14 +60,11 @@ export const alphabetData = [
     screen: ScreenNames.alphabetExerciseMainScreen,
     progress: 0,
     exercises: [
-      {name: 'Duck', image: images.letterD.duck},
-      {name: 'Door', image: images.letterD.door},
-      {name: 'Deer', image: images.letterD.deer},
       {name: 'Dog', image: images.letterD.dog},
+      {name: 'Duck', image: images.letterD.duck},
       {name: 'Dolphin', image: images.letterD.dolphin},
-      {name: 'Dress', image: images.letterD.dress},
       {name: 'Drum', image: images.letterD.drum},
-      {name: 'Dragon', image: images.letterD.dragon},
+      {name: 'Door', image: images.letterD.door},
     ],
   },
   {
@@ -94,13 +76,11 @@ export const alphabetData = [
     screen: ScreenNames.alphabetExerciseMainScreen,
     progress: 0,
     exercises: [
-      {name: 'Eagle', image: images.letterE.eagle},
-      {name: 'Ear', image: images.letterE.ear},
-      {name: 'Earth', image: images.letterE.earth},
       {name: 'Egg', image: images.letterE.egg},
       {name: 'Elephant', image: images.letterE.elephant},
-      {name: 'Elf', image: images.letterE.elf},
+      {name: 'Eagle', image: images.letterE.eagle},
       {name: 'Eye', image: images.letterE.eye},
+      {name: 'Earth', image: images.letterE.earth},
     ],
   },
   {
@@ -112,12 +92,11 @@ export const alphabetData = [
     screen: ScreenNames.alphabetExerciseMainScreen,
     progress: 0,
     exercises: [
-      {name: 'Fan', image: images.letterF.fan},
-      {name: 'Feet', image: images.letterF.feet},
-      {name: 'Flag', image: images.letterF.flag},
-      {name: 'FLower', image: images.letterF.flower},
-      {name: 'Fork', image: images.letterF.fork},
+      {name: 'Fish'},
       {name: 'Frog', image: images.letterF.frog},
+      {name: 'Flower', image: images.letterF.flower},
+      {name: 'Fan', image: images.letterF.fan},
+      {name: 'Fork', image: images.letterF.fork},
     ],
   },
   {
@@ -129,13 +108,11 @@ export const alphabetData = [
     screen: ScreenNames.alphabetExerciseMainScreen,
     progress: 0,
     exercises: [
-      {name: 'Gate', image: images.letterG.gate},
-      {name: 'Giraffe', image: images.letterG.giraffe},
-      {name: 'Girl', image: images.letterG.girl},
-      {name: 'Glasses', image: images.letterG.glasses},
       {name: 'Goat', image: images.letterG.goat},
       {name: 'Goose', image: images.letterG.goose},
       {name: 'Grapes', image: images.letterG.grape},
+      {name: 'Giraffe', image: images.letterG.giraffe},
+      {name: 'Glasses', image: images.letterG.glasses},
     ],
   },
   {
@@ -147,12 +124,11 @@ export const alphabetData = [
     screen: ScreenNames.alphabetExerciseMainScreen,
     progress: 0,
     exercises: [
-      {name: 'Hammer', image: images.letterH.hammer},
-      {name: 'Hat', image: images.letterH.hat},
-      {name: 'Hen', image: images.letterH.hen},
-      {name: 'Honey', image: images.letterH.honey},
       {name: 'Horse', image: images.letterH.horse},
+      {name: 'Hen', image: images.letterH.hen},
+      {name: 'Hat', image: images.letterH.hat},
       {name: 'House', image: images.letterH.house},
+      {name: 'Honey', image: images.letterH.honey},
     ],
   },
   {
@@ -164,9 +140,9 @@ export const alphabetData = [
     screen: ScreenNames.alphabetExerciseMainScreen,
     progress: 0,
     exercises: [
-      {name: 'Ice', image: images.letterI.ice},
       {name: 'Ice Cream', image: images.letterI.iceCream},
       {name: 'Igloo', image: images.letterI.igloo},
+      {name: 'Ice', image: images.letterI.ice},
       {name: 'Ink', image: images.letterI.ink},
     ],
   },
@@ -179,12 +155,10 @@ export const alphabetData = [
     screen: ScreenNames.alphabetExerciseMainScreen,
     progress: 0,
     exercises: [
-      {name: 'Jackal', image: images.letterJ.jackal},
-      {name: 'Jaguar', image: images.letterJ.jaguar},
-      {name: 'Jar', image: images.letterJ.jar},
-      {name: 'Jeep', image: images.letterJ.jeep},
-      {name: 'Jelly', image: images.letterJ.jelly},
       {name: 'Jet', image: images.letterJ.jet},
+      {name: 'Jeep', image: images.letterJ.jeep},
+      {name: 'Jar', image: images.letterJ.jar},
+      {name: 'Jelly', image: images.letterJ.jelly},
       {name: 'Jug', image: images.letterJ.jug},
     ],
   },
@@ -198,10 +172,9 @@ export const alphabetData = [
     progress: 0,
     exercises: [
       {name: 'Kangaroo', image: images.letterK.kangaroo},
-      {name: 'Kids', image: images.letterK.kid},
-      {name: 'Kites', image: images.letterK.kite},
+      {name: 'Kite'},
+      {name: 'Key'},
       {name: 'Kitten', image: images.letterK.kitten},
-      {name: 'Knife', image: images.letterK.knife},
     ],
   },
   {
@@ -213,12 +186,11 @@ export const alphabetData = [
     screen: ScreenNames.alphabetExerciseMainScreen,
     progress: 0,
     exercises: [
-      {name: 'Ladder', image: images.letterL.ladder},
+      {name: 'Lion', image: images.letterL.lion},
       {name: 'Lamp', image: images.letterL.lamp},
       {name: 'Leaf', image: images.letterL.leaf},
       {name: 'Leopard', image: images.letterL.leopard},
-      {name: 'Log', image: images.letterL.log},
-      {name: 'Lion', image: images.letterL.lion},
+      {name: 'Ladybug'},
     ],
   },
   {
@@ -231,7 +203,6 @@ export const alphabetData = [
     progress: 0,
     exercises: [
       {name: 'Mango', image: images.letterM.mango},
-      {name: 'Mat', image: images.letterM.mat},
       {name: 'Monkey', image: images.letterM.monkey},
       {name: 'Moon', image: images.letterM.moon},
       {name: 'Mug', image: images.letterM.mug},
@@ -246,10 +217,9 @@ export const alphabetData = [
     screen: ScreenNames.alphabetExerciseMainScreen,
     progress: 0,
     exercises: [
-      {name: 'Nail', image: images.letterN.nail},
-      {name: 'Necklace', image: images.letterN.necklace},
-      {name: 'Needle', image: images.letterN.needle},
+      {name: 'Nest'},
       {name: 'Nose', image: images.letterN.nose},
+      {name: 'Nut'},
       {name: 'Nurse', image: images.letterN.nurse},
     ],
   },
@@ -262,12 +232,10 @@ export const alphabetData = [
     screen: ScreenNames.alphabetExerciseMainScreen,
     progress: 0,
     exercises: [
-      {name: 'Owl', image: images.letterO.owl},
-      {name: 'Ox', image: images.letterO.ox},
-      {name: 'Ostrich', image: images.letterO.ostrich},
-      {name: 'Oven', image: images.letterO.oven},
       {name: 'Orange', image: images.letterO.orange},
-      {name: 'Oats', image: images.letterO.oats},
+      {name: 'Owl', image: images.letterO.owl},
+      {name: 'Octopus'},
+      {name: 'Onion'},
     ],
   },
   {
@@ -279,9 +247,8 @@ export const alphabetData = [
     screen: ScreenNames.alphabetExerciseMainScreen,
     progress: 0,
     exercises: [
-      {name: 'Pan', image: images.letterP.pan},
-      {name: 'Panda', image: images.letterP.panda},
       {name: 'Parrot', image: images.letterP.parrot},
+      {name: 'Panda', image: images.letterP.panda},
       {name: 'Pear', image: images.letterP.pear},
       {name: 'Pencil', image: images.letterP.pencil},
       {name: 'Penguin', image: images.letterP.penguin},
@@ -296,10 +263,9 @@ export const alphabetData = [
     screen: ScreenNames.alphabetExerciseMainScreen,
     progress: 0,
     exercises: [
-      {name: 'Quack', image: images.letterQ.quack},
       {name: 'Queen', image: images.letterQ.queen},
-      {name: 'Queue', image: images.letterQ.queue},
       {name: 'Quilt', image: images.letterQ.quilt},
+      {name: 'Quail'},
     ],
   },
   {
@@ -312,10 +278,9 @@ export const alphabetData = [
     progress: 0,
     exercises: [
       {name: 'Rabbit', image: images.letterR.rabbit},
-      {name: 'Ring', image: images.letterR.ring},
-      {name: 'Rock', image: images.letterR.rock},
       {name: 'Rocket', image: images.letterR.rocket},
-      {name: 'Rose', image: images.letterR.rose},
+      {name: 'Rainbow'},
+      {name: 'Ring', image: images.letterR.ring},
     ],
   },
   {
@@ -327,13 +292,10 @@ export const alphabetData = [
     screen: ScreenNames.alphabetExerciseMainScreen,
     progress: 0,
     exercises: [
-      {name: 'Salt', image: images.letterS.salt},
-      {name: 'Sand', image: images.letterS.sand},
-      {name: 'School', image: images.letterS.school},
-      {name: 'Sea', image: images.letterS.sea},
-      {name: 'Shark', image: images.letterS.shark},
-      {name: 'Sheep', image: images.letterS.sheep},
+      {name: 'Sun'},
       {name: 'Snake', image: images.letterS.snake},
+      {name: 'Sheep', image: images.letterS.sheep},
+      {name: 'Star'},
     ],
   },
   {
@@ -345,13 +307,11 @@ export const alphabetData = [
     screen: ScreenNames.alphabetExerciseMainScreen,
     progress: 0,
     exercises: [
-      {name: 'Tank', image: images.letterT.tank},
-      {name: 'Tent', image: images.letterT.tent},
       {name: 'Tiger', image: images.letterT.tiger},
       {name: 'Tomato', image: images.letterT.tomato},
       {name: 'Tractor', image: images.letterT.tractor},
       {name: 'Tree', image: images.letterT.tree},
-      {name: 'Turtle', image: images.letterT.turtle},
+      {name: 'Truck'},
     ],
   },
   {
@@ -364,7 +324,6 @@ export const alphabetData = [
     progress: 0,
     exercises: [
       {name: 'Umbrella', image: images.letterU.umbrella},
-      {name: 'Uncle', image: images.letterU.uncle},
       {name: 'Unicorn', image: images.letterU.unicorn},
     ],
   },
@@ -379,9 +338,7 @@ export const alphabetData = [
     exercises: [
       {name: 'Van', image: images.letterV.van},
       {name: 'Vase', image: images.letterV.vase},
-      {name: 'Village', image: images.letterV.village},
       {name: 'Violin', image: images.letterV.violin},
-      {name: 'Vulture', image: images.letterV.vulture},
     ],
   },
   {
@@ -393,9 +350,7 @@ export const alphabetData = [
     screen: ScreenNames.alphabetExerciseMainScreen,
     progress: 0,
     exercises: [
-      {name: 'Wall', image: images.letterW.wall},
       {name: 'Watermelon', image: images.letterW.watermelon},
-      {name: 'Well', image: images.letterW.well},
       {name: 'Whale', image: images.letterW.whale},
       {name: 'Wolf', image: images.letterW.wolf},
       {name: 'Worm', image: images.letterW.worm},
@@ -423,10 +378,9 @@ export const alphabetData = [
     screen: ScreenNames.alphabetExerciseMainScreen,
     progress: 0,
     exercises: [
-      {name: 'Yacht', image: images.letterY.yacht},
       {name: 'Yak', image: images.letterY.yak},
       {name: 'Yo-Yo', image: images.letterY.yoyo},
-      {name: 'Yolk', image: images.letterY.yolk},
+      {name: 'Yacht', image: images.letterY.yacht},
     ],
   },
   {
@@ -440,7 +394,6 @@ export const alphabetData = [
     exercises: [
       {name: 'Zebra', image: images.letterZ.zebra},
       {name: 'Zipper', image: images.letterZ.zipper},
-      {name: 'Zoo', image: images.letterZ.zoo},
     ],
   },
 ];

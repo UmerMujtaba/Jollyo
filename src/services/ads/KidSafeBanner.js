@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import crashlytics from '@react-native-firebase/crashlytics';
 import { StyleSheet, View } from 'react-native';
 import { BannerAd, BannerAdSize } from 'react-native-google-mobile-ads';
 import { useSelector } from 'react-redux';
@@ -19,6 +20,13 @@ export const KidSafeBanner = ({ placement, style }) => {
   const online = useIsOnline();
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  // No ad yet (common for new apps and kid-safe requests): try again later instead of giving up.
+  useEffect(() => {
+    if (!failed || attempt >= 5) return undefined;
+    const t = setTimeout(() => { setFailed(false); setAttempt(a => a + 1); }, 30000 * (attempt + 1));
+    return () => clearTimeout(t);
+  }, [failed, attempt]);
 
   if (!ADS_ENABLED || !BANNER_PLACEMENTS[placement] || isPremium || !online || failed) return null;
 
@@ -29,8 +37,13 @@ export const KidSafeBanner = ({ placement, style }) => {
         unitId={BANNER_UNIT_ID}
         size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
         requestOptions={{ requestNonPersonalizedAdsOnly: true }}
+        key={attempt}
         onAdLoaded={() => setLoaded(true)}
-        onAdFailedToLoad={() => setFailed(true)}
+        onAdFailedToLoad={e => {
+          // Shows in Firebase Crashlytics (non-fatals) with AdMob's reason, e.g. no-fill or invalid-request.
+          try { crashlytics().log(`banner ${placement} failed: ${e?.code || ''} ${e?.message || ''}`); crashlytics().recordError(new Error(`AdMob banner: ${e?.code || 'unknown'} ${e?.message || ''}`)); } catch (_) {}
+          setFailed(true);
+        }}
       />
     </View>
   );

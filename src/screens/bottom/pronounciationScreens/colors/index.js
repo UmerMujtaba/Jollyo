@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import Tts from 'react-native-tts';
+import { say } from '../../../../services/ttsSafe';
 
 import {useLoaderProvider} from '../../../../contextAPI';
 import {ColorsData} from '../../../../utils/colorsData';
@@ -35,10 +36,7 @@ const ColorsScreen = () => {
     const {letter, color} = item;
 
     const handleSpeakerPress = () => {
-      Tts.speak(letter);
-      Tts.setDefaultVoice('com.apple.speech.synthesis.voice.Albert');
-      Tts.setDefaultPitch(0.7);
-      Tts.setDefaultRate(0.5, true);
+      say(letter);
     };
 
     return (

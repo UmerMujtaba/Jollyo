@@ -25,6 +25,7 @@ import { persistor, store } from './src/redux/store';
 import { ErrorBoundary, OfflineBanner, ScreenTimeGuard } from './src/components/kz';
 import { PurchasesProvider } from './src/services/purchases/PurchasesProvider';
 import { initAds } from './src/services/ads/initAds';
+import { ProgressSync } from './src/services/sync/ProgressSync';
 
 const App = () => {
   const [isPurged, setIsPurged] = useState(false);
@@ -72,6 +73,7 @@ const App = () => {
                 <MusicPlayerProvider>
                   <LoaderProvider>
                     <SoundProvider>
+                      <ProgressSync />
                       <NavigationHandler />
                       <OfflineBanner />
                       <ScreenTimeGuard />

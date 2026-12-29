@@ -57,7 +57,7 @@ export const TrophyArt = ({ size = 72 }) => (
     <Path d="M38 8 H54 V26 a18 18 0 0 1-16 18Z" fill={palette.sunEdge} opacity={0.55} />
     <Rect x={31} y={42} width={10} height={12} fill={palette.sunEdge} />
     <Rect x={20} y={54} width={32} height={10} rx={4} fill="#7A4A2A" />
-    <Path d="M28 18 l3 6 6 .8-4.4 4.2 1 6-5.6-3-5.6 3 1-6L19 24.8l6-.8z" fill="#fff" opacity={0.85} />
+    <Path d="M36 16 l3 6 6 .8-4.4 4.2 1 6-5.6-3-5.6 3 1-6L27 22.8l6-.8z" fill="#fff" opacity={0.9} />
   </Svg>
 );
 

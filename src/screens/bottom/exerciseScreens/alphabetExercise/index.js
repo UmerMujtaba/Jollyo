@@ -1,8 +1,9 @@
 import { useNavigation } from '@react-navigation/native';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
+import { lessonsFrom } from '../../../../redux/slices/alphabetsExerciseSlice';
 import { soundAssets } from '../../../../constants';
 import { BodyLg, GoldStar, H1, HeroDecor, Icon, IconButton, Kiddu, Label, ProgressBar } from '../../../../components/kz';
 import { useSound } from '../../../../hooks';
@@ -14,8 +15,9 @@ const AlphabetsExercise = () => {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const playSound = useSound(soundAssets.click);
-  const lessons = useSelector(s => s.alphabetsExerciseReducer.alphabetsExerciseList) || [];
-  const isDone = l => (l.progress || 0) >= (l.exercises?.length || 10);
+  const spoken = useSelector(s => s.alphabetsExerciseReducer?.spoken);
+  const lessons = useMemo(() => lessonsFrom(spoken), [spoken]);
+  const isDone = l => l.progress >= l.exercises.length; // every word said, not just seen
   const done = lessons.filter(isDone).length;
   const currentIndex = lessons.findIndex(l => !isDone(l));
   const cols = width >= 600 ? 6 : 4;

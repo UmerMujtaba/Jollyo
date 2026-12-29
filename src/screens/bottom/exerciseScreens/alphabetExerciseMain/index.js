@@ -18,13 +18,14 @@ import { DrawnPic, hasDrawnPic } from '../../../../components/kz/LearnPictures';
 import FastImage from 'react-native-fast-image';
 import RNHapticFeedback from 'react-native-haptic-feedback';
 import Tts from 'react-native-tts';
+import { say } from '../../../../services/ttsSafe';
 import Voice from '@dev-amirzubair/react-native-voice';
 import { useDispatch, useSelector } from 'react-redux';
 import { images } from '../../../../assets/images';
 
 import { Strings } from '../../../../constants/strings';
 import { useNetworkImageHandler } from '../../../../hooks';
-import { setAlphabetProgress } from '../../../../redux/slices/alphabetsExerciseSlice';
+import { markWordSpoken } from '../../../../redux/slices/alphabetsExerciseSlice';
 
 import { BodyLg, Hero, IconButton, Kiddu, KZButton, Label, Title, TopBar, GoldStar } from '../../../../components/kz';
 import { Icon } from '../../../../components/kz/Icon';
@@ -39,14 +40,16 @@ const AlphabetsExerciseMain = ({ route }) => {
   const progressAnim = useState(new Animated.Value(1))[0];
   const [showModal, setShowModal] = useState(false);
   const [tryAgain, setTryAgain] = useState(false);
-  const progressFromRedux = useSelector(
-    state =>
-      state.alphabetsExerciseReducer.alphabetsExerciseList[index]?.progress,
-  );
-
-  const [currentExerciseIndex, setCurrentExerciseIndex] = useState(
-    Math.min(progressFromRedux || 0, letterData.exercises.length - 1),
-  );
+  // Words this child has SAID correctly for this letter (speech recognition checked them).
+  const saidList = useSelector(state => state.alphabetsExerciseReducer?.spoken?.[letterData.letter]);
+  const said = React.useMemo(() => new Set(saidList || []), [saidList]);
+  const firstUnsaid = () => {
+    const i = letterData.exercises.findIndex(e => !said.has(e.name));
+    return i < 0 ? 0 : i;
+  };
+  const [currentExerciseIndex, setCurrentExerciseIndex] = useState(firstUnsaid);
+  const [fails, setFails] = useState(0); // wrong tries on this word
+  const [hint, setHint] = useState('');
   const currentExercise = letterData.exercises[currentExerciseIndex];
   const currentExerciseRef = React.useRef(currentExercise);
 
@@ -90,9 +93,8 @@ const AlphabetsExerciseMain = ({ route }) => {
 
   const onSpeechResults = e => {
     if (e.value && e.value.length > 0) {
-      const spokenText = e.value[0];
-      setRecognizedText(spokenText);
-      handleSpeechResults(spokenText);
+      setRecognizedText(e.value[0]);
+      handleSpeechResults(e.value); // all the guesses, not just the first
     }
   };
 
@@ -100,26 +102,41 @@ const AlphabetsExerciseMain = ({ route }) => {
     console.log('Speech error: ', e.error);
     setIsListening(false);
     setTryAgain(true);
+    setFails(f => f + 1);
   };
 
   // Move between words. Redux is updated outside the state updater
   // (dispatching inside it updates other screens mid-render).
+  // Moving between words never counts as progress: only saying the word does (markWordSpoken).
   const goTo = newIndex => {
     if (newIndex < 0 || newIndex > letterData.exercises.length - 1) return;
     setCurrentExerciseIndex(newIndex);
-    dispatch(setAlphabetProgress({ index, progress: newIndex }));
     setRecognizedText('');
     setTryAgain(false);
+    setFails(0);
+    setHint('');
     setImageError(false);
   };
-  const handleNext = () => {
-    if (currentExerciseIndex >= letterData.exercises.length - 1) {
-      // Last word: the letter is finished (gets its star on the A–Z grid).
-      dispatch(setAlphabetProgress({ index, progress: letterData.exercises.length }));
-      navigation.goBack();
+  const isSaid = name => said.has(name);
+  // After 3 wrong tries a child may skip (the word stays unsaid, so the letter isn't finished).
+  const canSkip = isSaid(currentExercise?.name) || fails >= 3;
+  const handleNext = (justSaid = false) => {
+    const words = letterData.exercises;
+    if (!justSaid && !canSkip) {
+      RNHapticFeedback.trigger('impactLight', { enableVibrateFallback: true, ignoreAndroidSystemSettings: false });
+      setHint('Say the word first! Tap the mic.');
       return;
     }
-    goTo(currentExerciseIndex + 1);
+    const after = words.findIndex((e, i) => i > currentExerciseIndex && !(isSaid(e.name) || (justSaid && i === currentExerciseIndex)));
+    if (after >= 0) return goTo(after);
+    const before = words.findIndex((e, i) => i < currentExerciseIndex && !isSaid(e.name));
+    if (before >= 0) {
+      goTo(before);
+      setHint('Almost! Say this one too to finish the letter.');
+      return;
+    }
+    if (currentExerciseIndex < words.length - 1 && !justSaid) return goTo(currentExerciseIndex + 1); // all said: just browsing
+    navigation.goBack(); // every word said: the letter has its star on the A–Z grid
   };
   const handleBack = () => goTo(currentExerciseIndex - 1);
 
@@ -127,33 +144,25 @@ const AlphabetsExerciseMain = ({ route }) => {
     try {
       const word = currentExercise.name; // make sure this is defined
 
-      // Safe way - suppress the stop error completely
-      // Tts.stop().catch(() => {}); // Ignore any error from stop()
-
-      // Small delay so previous speech actually stops
-      await new Promise(resolve => setTimeout(resolve, 150));
-
-      // Speak with inline options (avoid setDefault* methods)
-      Tts.speak(word, {
-        rate: 0.48, // speed
-        pitch: 1.0, // pitch
-        // language: 'en-US',   // try 'ur-PK' if needed
-      });
+      say(word); // the app's one voice, right away
     } catch (error) {
       console.error('TTS error:', error);
     }
   };
 
-  const handleSpeechResults = spokenText => {
-    let targetPhrase = currentExerciseRef.current.name;
-    console.log('🚀 ~ handleSpeechResults ~ targetPhrase:', targetPhrase);
-
-    const normalizedSpokenText = spokenText.toLowerCase().trim();
-    const normalizedTargetPhrase = targetPhrase.toLowerCase().trim();
-
-    if (normalizedSpokenText === normalizedTargetPhrase) {
+  // "an apple", "Apple!" and "yoyo" for "Yo-Yo" all count; any of the recogniser's guesses may match.
+  const squash = t => String(t || '').toLowerCase().replace(/[^a-z]/g, '');
+  const handleSpeechResults = guesses => {
+    const target = currentExerciseRef.current?.name;
+    const want = squash(target);
+    const list = Array.isArray(guesses) ? guesses : [guesses];
+    if (want && list.some(g => squash(g).includes(want))) {
+      dispatch(markWordSpoken({ letter: letterData.letter, word: target }));
+      setTryAgain(false);
+      setHint('');
       setShowModal(true);
     } else {
+      setFails(f => f + 1);
       RNHapticFeedback.trigger('impactHeavy', {
         enableVibrateFallback: true,
         ignoreAndroidSystemSettings: false,
@@ -225,14 +234,14 @@ const AlphabetsExerciseMain = ({ route }) => {
   const bars = [16, 30, 44, 26, 52, 34, 20, 40, 24];
   return (
     <View style={styles2.root}>
-      <TopBar onBack={goBack} progress={(currentExerciseIndex + 1) / total} caption={`${currentExerciseIndex + 1} of ${total}`} />
+      <TopBar onBack={goBack} progress={letterData.exercises.filter(e => isSaid(e.name)).length / total} caption={`${currentExerciseIndex + 1} of ${total}`} />
       <View style={styles2.pad}>
         <View style={styles2.letterCard}>
           <View style={styles2.blobA} /><View style={styles2.blobB} />
           <Text style={styles2.upper}>{letterData.letter}</Text>
           <Text style={styles2.lower}>{String(letterData.letter).toLowerCase()}</Text>
           <View style={styles2.picture}>
-            {hasDrawnPic(word) ? <DrawnPic name={word} size={130} /> : <FastImage
+            {hasDrawnPic(word) ? <DrawnPic name={word} size={118} /> : <FastImage
               key={currentExercise?.image}
               defaultSource={images.defaultImg}
               source={imageError || !isConnected ? images.defaultImg : { uri: currentExercise.image }}
@@ -246,7 +255,13 @@ const AlphabetsExerciseMain = ({ route }) => {
           <Hero numberOfLines={1} adjustsFontSizeToFit>{word}</Hero>
           <IconButton icon="speaker" tint={palette.sunSoft} onPress={handleSpeakerPress} accessibilityLabel={`Hear ${word}`} />
         </View>
-        {tryAgain ? <Label style={styles2.oops} accessibilityLiveRegion="polite">Oops! Try again. Tap the mic and say it.</Label> : null}
+        {tryAgain ? <Label style={styles2.oops} accessibilityLiveRegion="polite">{fails >= 3 ? 'Good try! Tap the arrow to skip for now.' : 'Oops! Try again. Tap the mic and say it.'}</Label>
+          : hint ? <Label style={styles2.hint} accessibilityLiveRegion="polite">{hint}</Label> : null}
+        <View style={styles2.dots} accessibilityLabel={`${letterData.exercises.filter(e => isSaid(e.name)).length} of ${total} words said`}>
+          {letterData.exercises.map((e, i) => (
+            <View key={e.name} style={[styles2.dot, isSaid(e.name) && styles2.dotSaid, i === currentExerciseIndex && styles2.dotNow]} />
+          ))}
+        </View>
       </View>
 
       <View style={styles2.micEdge} />
@@ -260,7 +275,7 @@ const AlphabetsExerciseMain = ({ route }) => {
             style={[styles2.mic, isListening && styles2.micOn]}>
             <Icon name="speak" size={60} strokeWidth={2.6} color={isListening ? palette.white : palette.ink} />
           </Pressable>
-          <IconButton icon="arrow" onPress={handleNext} accessibilityLabel="Next word" />
+          <IconButton icon="forward" dimmed={!canSkip} onPress={() => handleNext()} accessibilityLabel={canSkip ? 'Next word' : 'Next word, say this word first'} />
         </View>
         {isListening ? (
           <View style={styles2.wave}>{bars.map((h, i) => <View key={i} style={[styles2.bar, { height: h }]} />)}</View>
@@ -280,7 +295,7 @@ const AlphabetsExerciseMain = ({ route }) => {
           <Text style={styles2.great}>Great job!</Text>
           <BodyLg style={{ color: palette.mintStrong, textAlign: 'center' }}>{`You said "${word}" perfectly!`}</BodyLg>
           <View style={styles2.successBtns}>
-            <KZButton title="Next word" icon="arrow" onPress={() => { setShowModal(false); handleNext(); }} />
+            <KZButton title="Next word" icon="arrow" onPress={() => { setShowModal(false); handleNext(true); }} />
             <KZButton title="Say it again" variant="ghost" icon="undo" onPress={() => setShowModal(false)} />
           </View>
         </View>
@@ -299,10 +314,15 @@ const styles2 = StyleSheet.create({
   letterCard: { height: 300, borderRadius: 28, backgroundColor: palette.sky, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   upper: { fontFamily: 'Baloo2-ExtraBold', fontSize: 150, lineHeight: 170, color: palette.ink },
   lower: { fontFamily: 'Baloo2-ExtraBold', fontSize: 108, lineHeight: 130, color: palette.white, marginTop: 30 },
-  picture: { position: 'absolute', right: 18, bottom: 18, width: 104, height: 104, borderRadius: 32, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', elevation: 3, shadowColor: palette.ink, shadowOpacity: 0.1, shadowRadius: 11, shadowOffset: { width: 0, height: 8 } },
-  pictureImg: { width: 92, height: 92, borderRadius: 24 },
+  picture: { position: 'absolute', right: 14, bottom: 14, width: 128, height: 128, borderRadius: 34, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', elevation: 3, shadowColor: palette.ink, shadowOpacity: 0.1, shadowRadius: 11, shadowOffset: { width: 0, height: 8 } },
+  pictureImg: { width: 116, height: 116, borderRadius: 26 },
   wordRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, marginTop: 20 },
   oops: { textAlign: 'center', color: palette.oopsStrong, marginTop: 10 },
+  hint: { textAlign: 'center', color: palette.skyStrong, marginTop: 10 },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 12 },
+  dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: palette.sunken },
+  dotSaid: { backgroundColor: palette.mint || '#5ED3A5' },
+  dotNow: { borderWidth: 2, borderColor: palette.skyStrong },
   micEdge: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 266, borderTopLeftRadius: 44, borderTopRightRadius: 44, backgroundColor: palette.sunken },
   micPanel: { position: 'absolute', left: 0, right: 0, bottom: 0, minHeight: 260, justifyContent: 'center', paddingTop: 20, paddingBottom: 36, borderTopLeftRadius: 44, borderTopRightRadius: 44, backgroundColor: palette.white, alignItems: 'center', gap: 12 },
   navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: 'stretch', paddingHorizontal: 24 },
@@ -315,3 +335,4 @@ const styles2 = StyleSheet.create({
   great: { fontFamily: 'Baloo2-ExtraBold', fontSize: 48, lineHeight: 54, color: palette.ink },
   successBtns: { alignSelf: 'stretch', gap: 16, marginTop: 24 },
 });
+

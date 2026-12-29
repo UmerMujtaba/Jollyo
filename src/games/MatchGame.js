@@ -52,7 +52,7 @@ export const MatchGame = () => {
   const timers = useRef([]);
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
   useEffect(() => () => { timers.current.forEach(clearTimeout); try { Tts.stop(); } catch (_) {} }, []);
-  useEffect(() => { const t = setTimeout(() => speak('Match each word to its picture'), 300); return () => clearTimeout(t); }, [board]);
+  useEffect(() => { const t = setTimeout(() => speak('Match each word to its picture'), 40); return () => clearTimeout(t); }, [board]);
 
   const n = board.words.length;
   const geo = useMemo(() => {
@@ -199,7 +199,7 @@ export const MatchGame = () => {
               return (
                 <View key={w.id} accessible accessibilityRole="button" accessibilityLabel={`Word ${w.name}${ok ? ', matched' : ''}`}
                   style={[styles.card, { left: 0, top: geo.row(i).top, width: geo.cardW, height: geo.cardH }, ok && styles.cardOk, sel && styles.cardSel]}>
-                  <Text style={styles.word} numberOfLines={2} adjustsFontSizeToFit>{w.name}</Text>
+                  <Text style={styles.word} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.2}>{w.name}</Text>
                 </View>
               );
             })}
@@ -246,6 +246,6 @@ const styles = StyleSheet.create({
   card: { position: 'absolute', backgroundColor: palette.card, borderRadius: 24, borderWidth: 3, borderColor: palette.line, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, elevation: 2, shadowColor: palette.ink, shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
   cardOk: { borderColor: palette.mint, backgroundColor: palette.mintSoft },
   cardSel: { borderColor: palette.skyStrong, backgroundColor: palette.skySoft },
-  word: { fontFamily: 'Baloo2-ExtraBold', fontSize: 24, lineHeight: 30, color: palette.ink, textAlign: 'center' },
+  word: { fontFamily: 'Baloo2-ExtraBold', fontSize: 18, lineHeight: 23, color: palette.ink, textAlign: 'center' },
 });
 export default MatchGame;
