@@ -87,7 +87,7 @@ android {
         applicationId "com.kidduisland.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        versionCode 3
         versionName "1.0"
     }
     // One APK per CPU type instead of one APK carrying all four (much smaller files).
