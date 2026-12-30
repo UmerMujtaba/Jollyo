@@ -88,3 +88,4 @@ android/app/debug/
 android/app/release/
 *.apk
 *.aabtesters.csv
+_to_delete/
